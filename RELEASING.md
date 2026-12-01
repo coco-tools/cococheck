@@ -66,6 +66,16 @@ change that users notice should not be hidden in a `chore` or `refactor` commit.
 The GitHub release is created as a draft first, because the repository uses immutable releases,
 which do not allow adding files to a published release.
 
+## ORT Server
+
+The [Compliance workflow](.github/workflows/compliance.yml) analyzes the dependencies of every
+push to `main` and every pull request with the
+[ORT Server](https://eclipse-apoapsis.github.io/ort-server/). It checks them for license and
+vulnerability problems, and creates the SBOMs and the third-party notices, which are kept as an
+artifact of the workflow run. If the run has unresolved rule violations or issues, the job fails:
+review them in the ORT Server, and fix them, or resolve them in [`.ort.yml`](.ort.yml). The
+parameters of the run are in [`.github/compliance/parameters.json`](.github/compliance/parameters.json).
+
 ## Fixing a failed release
 
 - **The packages were not published.** Fix the cause, for example in the workflow, and run the
