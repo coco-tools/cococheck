@@ -1,0 +1,108 @@
+{
+  "labels": {
+    "distribution-type": "open-source"
+  },
+  "jobConfigs": {
+    "analyzer": {
+      "allowDynamicVersions": false,
+      "skipExcluded": false,
+      "enabledPackageManagers": [
+        "Cargo",
+        "GitHubAction",
+        "Unmanaged"
+      ],
+      "packageCurationProviders": [
+        {
+          "type": "ORTConfig",
+          "id": "ORTConfig",
+          "enabled": true
+        },
+        {
+          "type": "ClearlyDefined",
+          "id": "ClearlyDefined",
+          "enabled": true
+        },
+        {
+          "type": "OpenSourceInsightsCurationProvider",
+          "id": "OpenSourceInsightsCurationProvider",
+          "enabled": true
+        }
+      ]
+    },
+    "advisor": {
+      "skipExcluded": false,
+      "advisors": [
+        "OSV"
+      ]
+    },
+    "scanner": {
+      "skipConcluded": true,
+      "skipExcluded": true,
+      "scanners": [
+        "Provenant"
+      ],
+      "config": {
+        "Provenant": {
+          "options": {
+            "minVersion": "1.0.18"
+          },
+          "secrets": {}
+        }
+      }
+    },
+    "evaluator": {
+      "packageConfigurationProviders": [
+        {
+          "type": "ORTConfig",
+          "id": "ORTConfig",
+          "enabled": true
+        }
+      ]
+    },
+    "reporter": {
+      "formats": [
+        "CycloneDX",
+        "SpdxDocument",
+        "PlainTextTemplate",
+        "WebApp",
+        "OrtResult"
+      ],
+      "config": {
+        "CycloneDX": {
+          "options": {
+            "schemaVersion": "1.6",
+            "outputFileFormats": "JSON",
+            "singleBom": "true",
+            "singleBomComponentName": "cococheck",
+            "metadataSupplierName": "coco-tools",
+            "metadataSupplierUrl": "https://github.com/coco-tools"
+          },
+          "secrets": {}
+        },
+        "SpdxDocument": {
+          "options": {
+            "spdxVersion": "SPDX-2.3",
+            "outputFileFormats": "JSON",
+            "documentName": "cococheck",
+            "creationInfoOrganization": "coco-tools",
+            "fileInformationEnabled": "false"
+          },
+          "secrets": {}
+        },
+        "PlainTextTemplate": {
+          "options": {
+            "templateIds": "NOTICE_DEFAULT"
+          },
+          "secrets": {}
+        },
+        "OrtResult": {
+          "options": {
+            "compressed": "false"
+          },
+          "secrets": {}
+        }
+      }
+    },
+    "parameters": {}
+  }
+}
