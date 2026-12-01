@@ -1,0 +1,203 @@
+name: ORT
+
+on:
+  # Analyze the dependencies of every push to main.
+  push:
+    branches:
+      - main
+  # Analyze the dependencies of every pull request, to find problems like a dependency update that
+  # brings a new license or a vulnerability before it is merged.
+  pull_request:
+    branches:
+      - main
+  # Analyze any revision manually.
+  workflow_dispatch:
+    inputs:
+      revision:
+        description: The Git revision to analyze, a branch, a commit SHA, or a tag.
+        type: string
+        default: main
+
+permissions:
+  contents: read
+
+jobs:
+  ort:
+    name: ORT Server run
+    # Do not run in forks, which do not have the secrets. Pull requests from forks have no access
+    # to them either, so the job is skipped for them, and their dependencies are analyzed after the
+    # merge.
+    if: >-
+      github.repository_owner == 'coco-tools'
+      && (github.event_name != 'pull_request'
+        || github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    # Only analyze the latest commit of a pull request. This cancels waiting for an outdated run,
+    # but not the run itself on the server.
+    concurrency:
+      group: ort-${{ github.event.pull_request.number || github.run_id }}
+      cancel-in-progress: true
+    # A run includes the scan of all dependencies, which can take long if their scan results are
+    # not yet stored on the server.
+    timeout-minutes: 120
+    steps:
+      - uses: eclipse-apoapsis/actions/setup-osc@03efc4c4d01629acf27a046016c1ca3fd78719e5 # main
+        with:
+          url: ${{ vars.ORT_SERVER_URL }}
+          token: ${{ secrets.ORT_SERVER_TOKEN }}
+
+      # The server clones the repository itself, so the repository does not need to be checked out.
+      # The repository configuration of ORT is read from `.ort.yml` of the revision. Its excludes,
+      # like the dev-dependencies and the GitHub Actions workflows, are analyzed and checked for
+      # vulnerabilities, but not scanned, and they are left out of the SBOMs and the notices, which
+      # only contain what is part of the released binaries. The rule set of the evaluator is
+      # configured on the server.
+      - name: Start the run and wait for it to finish
+        id: run
+        env:
+          # The head commit of a pull request, which is on a branch of the repository, unlike the
+          # merge commit that GitHub creates for it.
+          REVISION: ${{ github.event.pull_request.head.sha || inputs.revision || github.sha }}
+          # Not `OSC_REPOSITORY_ID`, which would make the other osc commands select a run by the
+          # repository and its index, instead of the run started here.
+          REPOSITORY_ID: ${{ vars.ORT_SERVER_REPOSITORY_ID }}
+        run: |
+          jq --null-input --arg revision "$REVISION" --arg run_url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" '{
+            revision: $revision,
+            labels: {
+              "distribution-type": "open-source",
+              "github-run": $run_url
+            },
+            jobConfigs: {
+              analyzer: {
+                allowDynamicVersions: false,
+                skipExcluded: false,
+                enabledPackageManagers: ["Cargo", "GitHubAction", "Unmanaged"],
+                packageCurationProviders: [
+                  {type: "ORTConfig", id: "ORTConfig", enabled: true},
+                  {type: "ClearlyDefined", id: "ClearlyDefined", enabled: true},
+                  {type: "OpenSourceInsightsCurationProvider", id: "OpenSourceInsightsCurationProvider", enabled: true}
+                ]
+              },
+              advisor: {
+                skipExcluded: false,
+                advisors: ["OSV"]
+              },
+              scanner: {
+                skipConcluded: true,
+                skipExcluded: true,
+                scanners: ["Provenant"],
+                config: {
+                  Provenant: {
+                    options: {
+                      minVersion: "1.0.18"
+                    },
+                    secrets: {}
+                  }
+                }
+              },
+              evaluator: {
+                packageConfigurationProviders: [
+                  {type: "ORTConfig", id: "ORTConfig", enabled: true}
+                ]
+              },
+              reporter: {
+                formats: ["CycloneDX", "SpdxDocument", "PlainTextTemplate", "WebApp"],
+                config: {
+                  CycloneDX: {
+                    options: {
+                      schemaVersion: "1.6",
+                      outputFileFormats: "JSON",
+                      singleBom: "true",
+                      singleBomComponentName: "cococheck",
+                      metadataSupplierName: "coco-tools",
+                      metadataSupplierUrl: "https://github.com/coco-tools"
+                    },
+                    secrets: {}
+                  },
+                  SpdxDocument: {
+                    options: {
+                      spdxVersion: "SPDX-2.3",
+                      outputFileFormats: "JSON",
+                      documentName: "cococheck",
+                      creationInfoOrganization: "coco-tools",
+                      fileInformationEnabled: "false"
+                    },
+                    secrets: {}
+                  },
+                  PlainTextTemplate: {
+                    options: {
+                      templateIds: "NOTICE_DEFAULT"
+                    },
+                    secrets: {}
+                  }
+                }
+              },
+              parameters: {}
+            }
+          }' > "$RUNNER_TEMP/parameters.json"
+
+          # osc exits with 2 if the run failed or finished with issues, which is checked below from
+          # the status of the run, after the reports are downloaded.
+          status=0
+          osc runs start --repository-id "$REPOSITORY_ID" --wait \
+            --parameters-file "$RUNNER_TEMP/parameters.json" || status=$?
+          if [[ $status -ne 0 && $status -ne 2 ]]; then
+            echo "::error::Could not start the run or wait for it, osc exited with $status."
+            exit 1
+          fi
+
+          # Without a run ID, osc uses the run that was started last.
+          osc --json runs info > "$RUNNER_TEMP/run.json"
+          jq '{id, index, revision, resolvedRevision, status, issues: (.issues | length)}' "$RUNNER_TEMP/run.json"
+          echo "id=$(jq --raw-output .id "$RUNNER_TEMP/run.json")" >> "$GITHUB_OUTPUT"
+          echo "status=$(jq --raw-output .status "$RUNNER_TEMP/run.json")" >> "$GITHUB_OUTPUT"
+
+      - name: Download the reports
+        if: steps.run.outputs.status != 'FAILED'
+        env:
+          RUN_ID: ${{ steps.run.outputs.id }}
+        run: osc runs download reports --run-id "$RUN_ID" --output-dir reports
+
+      # Give the reports the names under which they are meant to be distributed.
+      - name: Rename the reports
+        if: steps.run.outputs.status != 'FAILED'
+        working-directory: reports
+        run: |
+          for report in bom.cyclonedx.json bom.spdx.json NOTICE_DEFAULT; do
+            if [[ ! -f "$report" ]]; then
+              echo "::error::The report '$report' is missing. The run created: $(ls | paste -sd ' ')"
+              exit 1
+            fi
+          done
+          mv bom.cyclonedx.json cococheck.cdx.json
+          mv bom.spdx.json cococheck.spdx.json
+          mv NOTICE_DEFAULT THIRD_PARTY_NOTICES.txt
+
+      # Keep all reports of the run, including the WebApp report for reviewing the results.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: steps.run.outputs.status != 'FAILED'
+        with:
+          name: ort-reports
+          path: reports/
+
+      # Unresolved rule violations, vulnerabilities, and issues fail the job, also if they are only
+      # found by a new run of an unchanged revision, like a newly published vulnerability. Fix them,
+      # or resolve them with a reason in `.ort.yml`.
+      - name: Check the result of the run
+        env:
+          STATUS: ${{ steps.run.outputs.status }}
+        run: |
+          case "$STATUS" in
+            FINISHED)
+              echo "The run finished without issues."
+              ;;
+            FINISHED_WITH_ISSUES)
+              echo "::error::The run has unresolved rule violations, vulnerabilities, or issues. See the run on the ORT Server."
+              exit 1
+              ;;
+            *)
+              echo "::error::The run finished with the status '$STATUS'. See the run on the ORT Server."
+              exit 1
+              ;;
+          esac

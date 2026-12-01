@@ -1,0 +1,20 @@
+# The repository configuration of the OSS Review Toolkit (ORT), which the ORT Server reads when it
+# analyzes the repository, see docs/releasing.md. Resolutions of rule violations, vulnerabilities,
+# and issues, and curations of packages also belong here, so that they are reviewed like the code.
+# See https://oss-review-toolkit.org/ort/docs/configuration/ort-yml.
+excludes:
+  paths:
+    - pattern: ".github/**"
+      reason: "BUILD_TOOL_OF"
+      comment: >-
+        The GitHub Actions workflows, whose actions are analyzed and checked for vulnerabilities,
+        but are not part of the released binaries.
+  scopes:
+    - pattern: "dev-dependencies"
+      reason: "TEST_DEPENDENCY_OF"
+      comment: "Only used for the tests, not part of the released binaries."
+    - pattern: "build-dependencies"
+      reason: "BUILD_DEPENDENCY_OF"
+      comment: >-
+        Only used to build CoCoCheck, for example to compile the C code of libgit2, not part of the
+        released binaries.
