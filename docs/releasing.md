@@ -66,6 +66,18 @@ change that users notice should not be hidden in a `chore` or `refactor` commit.
 The GitHub release is created as a draft first, because the repository uses immutable releases,
 which do not allow adding files to a published release.
 
+## ORT Server
+
+The [ORT workflow](../.github/workflows/ort.yml) analyzes the dependencies of every push to `main`
+and every pull request with the [ORT Server](https://eclipse-apoapsis.github.io/ort-server/). It
+checks them for license and vulnerability problems, and creates the SBOMs and the third-party
+notices, which are kept as an artifact of the workflow run. If the run finds a problem, the job
+fails: review it in the ORT Server, and fix it, or resolve it in [`.ort.yml`](../.ort.yml).
+
+The workflow needs the `ORT_SERVER_URL` and `ORT_SERVER_REPOSITORY_ID` variables, and the
+`ORT_SERVER_TOKEN` secret with the CLI token of an ORT Server account that may start runs for the
+repository.
+
 ## Fixing a failed release
 
 - **The packages were not published.** Fix the cause, for example in the workflow, and run the
