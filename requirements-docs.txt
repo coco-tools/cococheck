@@ -1,0 +1,2 @@
+# The tools to build the documentation website, see zensical.toml.
+zensical==0.1.5
