@@ -41,6 +41,11 @@
   --md-code-hl-punctuation-color: #5d554e;
   --md-code-hl-operator-color: #5d554e;
   --md-code-hl-special-color: #2f6a2b;
+
+  /* The terminal colors of CoCoCheck's text report, see javascripts/report.js. */
+  --coco-report-error: #b42318;
+  --coco-report-warning: #8a5a00;
+  --coco-report-gutter: #1d5fb8;
 }
 
 [data-md-color-scheme="slate"] {
@@ -77,6 +82,10 @@
   --md-code-hl-punctuation-color: #c2b8ad;
   --md-code-hl-operator-color: #c2b8ad;
   --md-code-hl-special-color: #a9dd8c;
+
+  --coco-report-error: #ff7b72;
+  --coco-report-warning: #e3b341;
+  --coco-report-gutter: #79b8ff;
 }
 
 /* Browser surfaces ------------------------------------------------------------------------ */
@@ -338,4 +347,22 @@ html .md-footer-meta.md-typeset a {
   .md-main__inner:not(:has(.md-nav--secondary > .md-nav__list)) .md-content {
     border-right: none;
   }
+}
+
+/* Text report examples, colored by javascripts/report.js ---------------------------------- */
+
+.cc-report :is(.cc-error, .cc-warning, .cc-message, .cc-gutter) {
+  font-weight: 700;
+}
+
+.cc-report .cc-error {
+  color: var(--coco-report-error);
+}
+
+.cc-report .cc-warning {
+  color: var(--coco-report-warning);
+}
+
+.cc-report .cc-gutter {
+  color: var(--coco-report-gutter);
 }
