@@ -22,6 +22,11 @@
       "semanticCommitType": "ci"
     },
     {
+      "description": "Updates of the tools that build the documentation website do not change CoCoCheck. Use the `docs` type for them instead of `deps`, so that they do not lead to a release.",
+      "matchManagers": ["pip_requirements"],
+      "semanticCommitType": "docs"
+    },
+    {
       "description": "The refs of this action are branches that select the Rust version. They cannot be updated like tags, and the version of the MSRV job must stay in sync with `rust-version` in Cargo.toml.",
       "matchManagers": ["github-actions"],
       "matchPackageNames": ["dtolnay/rust-toolchain"],

@@ -2,3 +2,6 @@
 # IntelliJ
 *.iml
 .idea/
+
+# Zensical
+/site/
