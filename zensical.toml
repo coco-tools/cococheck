@@ -11,13 +11,17 @@ edit_uri = "edit/main/docs/"
 
 # `README.md` is the index page, so that the documentation can also be browsed on GitHub.
 nav = [
-  { "Overview" = "README.md" },
-  { "Installation" = "installation.md" },
-  { "Usage" = "usage.md" },
-  { "Git hooks" = "hooks.md" },
-  { "Using CoCoCheck in CI" = "ci.md" },
-  { "Configuration" = "configuration.md" },
-  { "Rules" = "rules.md" },
+  { "Guides" = [
+    { "Overview" = "README.md" },
+    { "Installation" = "installation.md" },
+    { "Usage" = "usage.md" },
+    { "Git hooks" = "hooks.md" },
+    { "CI" = "ci.md" },
+  ] },
+  { "Reference" = [
+    { "Configuration" = "configuration.md" },
+    { "Rules" = "rules.md" },
+  ] },
 ]
 
 # extra_css = ["stylesheets/extra.css"]
@@ -41,7 +45,7 @@ features = [
   # "header.autohide",
   # "navigation.expand",
   "navigation.footer",
-  "navigation.indexes",
+  # "navigation.indexes",
   "navigation.instant",
   "navigation.instant.prefetch",
   # "navigation.instant.progress",
