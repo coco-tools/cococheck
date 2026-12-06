@@ -123,6 +123,8 @@ for the full reference.
 
 ## Documentation
 
+The documentation is also available as a website at [cococheck.dev](https://cococheck.dev).
+
 - [Installation](docs/installation.md): Prebuilt binaries for all platforms, and building from
   source.
 - [Usage](docs/usage.md): The command-line options, selecting commits, the output, the JSON format,
