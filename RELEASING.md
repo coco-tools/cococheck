@@ -1,18 +1,18 @@
 # Releasing
 
 This document describes how CoCoCheck is released. It is meant for maintainers; users only need
-the [releases](https://github.com/coco-tools/cococheck/releases) and the [README](../README.md).
+the [releases](https://github.com/coco-tools/cococheck/releases) and the [README](README.md).
 
 Releases are automated with [release-plz](https://release-plz.dev/), configured in
-[`release-plz.toml`](../release-plz.toml), and the
-[release workflow](../.github/workflows/release-plz.yml). A release consists of:
+[`release-plz.toml`](release-plz.toml), and the
+[release workflow](.github/workflows/release-plz.yml). A release consists of:
 
 - the `cococheck` and `cococheck-core` packages on [crates.io](https://crates.io/crates/cococheck),
   which always have the same version,
 - a Git tag `v<version>`,
 - a [GitHub release](https://github.com/coco-tools/cococheck/releases) with the changes of the
-  release and the [prebuilt binaries](installation.md#prebuilt-binaries),
-- a new section in the [`CHANGELOG.md`](../CHANGELOG.md).
+  release and the [prebuilt binaries](docs/installation.md#prebuilt-binaries),
+- a new section in the [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Release pull request
 
@@ -22,7 +22,7 @@ changes since the last release to the changelog. The version is derived from the
 [Semantic Versioning](https://semver.org/): before 1.0, a breaking change bumps the minor version,
 and all other changes bump the patch version. Changes to the API of `cococheck-core` are not
 considered, because the crate is an internal part of CoCoCheck whose API has no stability
-guarantees, as its [README](../cococheck-core/README.md) says. Therefore, release-plz does not check
+guarantees, as its [README](cococheck-core/README.md) says. Therefore, release-plz does not check
 it for breaking API changes with
 [cargo-semver-checks](https://github.com/obi1kenobi/cargo-semver-checks).
 
@@ -49,13 +49,13 @@ change that users notice should not be hidden in a `chore` or `refactor` commit.
    changelog in the pull request right before merging it, for example to describe a breaking change
    in more detail.
 2. Merge the release pull request. Its commit has no `Signed-off-by` footer, so it is ignored by the
-   CoCoCheck check with a pattern in [`cococheck.yml`](../cococheck.yml), which must be kept in sync
+   CoCoCheck check with a pattern in [`cococheck.yml`](cococheck.yml), which must be kept in sync
    with `pr_name` in `release-plz.toml`.
 3. The release workflow runs for the push to `main`:
    1. The `release` job publishes both packages to crates.io, and creates the Git tag and a draft
       of the GitHub release.
    2. The `binaries` job builds the binaries for all platforms with the
-      [binaries workflow](../.github/workflows/binaries.yml), and uploads them with their
+      [binaries workflow](.github/workflows/binaries.yml), and uploads them with their
       checksums to the draft.
    3. The `publish` job publishes the GitHub release and marks it as the latest release.
 4. Update the [CoCoCheck action](https://github.com/coco-tools/cococheck-action) to the new
