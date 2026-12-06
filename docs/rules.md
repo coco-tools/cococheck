@@ -59,24 +59,29 @@ a commit, use the global settings instead.
 
 ## Available rules
 
-The following rules are available:
+The following table lists all rules in the order of the parts of the message they check: the
+header, the body, the footers, and the whole message. The last column shows what a rule checks with
+the default configuration. Some rules only take effect when they are configured, for example with a
+list of scopes or a length limit.
 
-- [`allowed_scopes`](#allowed_scopes)
-- [`allowed_types`](#allowed_types)
-- [`blank_line_before_footer`](#blank_line_before_footer)
-- [`body_length`](#body_length)
-- [`body_line_length`](#body_line_length)
-- [`breaking_change`](#breaking_change)
-- [`description_case`](#description_case)
-- [`footer_length`](#footer_length)
-- [`footer_line_length`](#footer_line_length)
-- [`header_length`](#header_length)
-- [`no_description_terminal_punctuation`](#no_description_terminal_punctuation)
-- [`no_trailing_whitespace`](#no_trailing_whitespace)
-- [`required_footers`](#required_footers)
-- [`scope_case`](#scope_case)
-- [`scope_presence`](#scope_presence)
-- [`type_case`](#type_case)
+| Rule                                                                          | Checks                                                                  | Default                 |
+|-------------------------------------------------------------------------------|-------------------------------------------------------------------------|-------------------------|
+| [`allowed_types`](#allowed_types)                                             | The type is one of a list of types.                                     | 12 common types         |
+| [`type_case`](#type_case)                                                     | The type is lowercase.                                                  | Checked                 |
+| [`allowed_scopes`](#allowed_scopes)                                           | Each scope is one of a list of scopes.                                  | Any scope               |
+| [`scope_case`](#scope_case)                                                   | The scope is in the configured case.                                    | Lowercase               |
+| [`scope_presence`](#scope_presence)                                           | A scope is required or forbidden.                                       | Optional                |
+| [`description_case`](#description_case)                                       | The first letter of the description is in the configured case.          | Any case                |
+| [`no_description_terminal_punctuation`](#no_description_terminal_punctuation) | The description does not end with punctuation.                          | `.`, `!`, and `?`       |
+| [`header_length`](#header_length)                                             | The length of the header.                                               | 72 characters           |
+| [`body_length`](#body_length)                                                 | The length of the body, or that there is a body.                        | No limit                |
+| [`body_line_length`](#body_line_length)                                       | The length of each line of the body, except lines with URLs.            | 72 characters           |
+| [`blank_line_before_footer`](#blank_line_before_footer)                       | A blank line separates the footers from the body.                       | Checked                 |
+| [`required_footers`](#required_footers)                                       | Footers with the configured tokens are present.                         | None required           |
+| [`footer_length`](#footer_length)                                             | The length of all footers together.                                     | No limit                |
+| [`footer_line_length`](#footer_line_length)                                   | The length of each line of the footers, except lines with URLs.         | No limit                |
+| [`breaking_change`](#breaking_change)                                         | Breaking changes are marked consistently in the header and the footers. | A footer requires a `!` |
+| [`no_trailing_whitespace`](#no_trailing_whitespace)                           | No line of the message ends with whitespace.                            | Checked                 |
 
 ## `allowed_scopes`
 
