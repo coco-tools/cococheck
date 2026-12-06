@@ -48,7 +48,8 @@ Without the action, download CoCoCheck in a step and pass the commits to check w
           fetch-depth: 0
       - name: Install CoCoCheck
         run: |
-          curl -sSfL https://github.com/coco-tools/cococheck/releases/latest/download/cococheck-x86_64-unknown-linux-musl.tar.gz \
+          base=https://github.com/coco-tools/cococheck/releases/latest/download
+          curl -sSfL "$base/cococheck-x86_64-unknown-linux-musl.tar.gz" \
             | tar -xz -C "$RUNNER_TEMP" cococheck
           echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
       - name: Check the commits of the pull request
@@ -90,7 +91,8 @@ cococheck:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
   before_script:
     - apk add --no-cache curl
-    - curl -sSfL https://github.com/coco-tools/cococheck/releases/latest/download/cococheck-x86_64-unknown-linux-musl.tar.gz
+    - base=https://github.com/coco-tools/cococheck/releases/latest/download
+    - curl -sSfL "$base/cococheck-x86_64-unknown-linux-musl.tar.gz"
       | tar -xz -C /usr/local/bin cococheck
   script:
     # In merged results pipelines, CI_COMMIT_SHA is a merge commit, so check up to the head of the
