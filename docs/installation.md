@@ -3,7 +3,7 @@
 ## Prebuilt binaries
 
 Every [release](https://github.com/coco-tools/cococheck/releases) provides prebuilt binaries for the
-following platforms, which have no dependencies and do not require Rust:
+following platforms. They have no dependencies and do not require Rust.
 
 | Platform | Architecture | Archive                                       |
 |----------|--------------|-----------------------------------------------|
@@ -13,16 +13,48 @@ following platforms, which have no dependencies and do not require Rust:
 | macOS    | x86_64       | `cococheck-x86_64-apple-darwin.tar.gz`        |
 | Windows  | x86_64       | `cococheck-x86_64-pc-windows-msvc.zip`        |
 
-Download the archive for your platform from the
+To install the latest release:
+
+=== "Linux"
+
+    ```shell
+    base=https://github.com/coco-tools/cococheck/releases/latest/download
+    mkdir -p ~/.local/bin
+    curl -sSfL "$base/cococheck-$(uname -m)-unknown-linux-musl.tar.gz" \
+      | tar -xz -C ~/.local/bin cococheck
+    ```
+
+    This installs `cococheck` to `~/.local/bin`. Make sure that this directory is in your `PATH`.
+
+=== "macOS"
+
+    ```shell
+    base=https://github.com/coco-tools/cococheck/releases/latest/download
+    arch=$(uname -m | sed s/arm64/aarch64/)
+    mkdir -p ~/.local/bin
+    curl -sSfL "$base/cococheck-$arch-apple-darwin.tar.gz" \
+      | tar -xz -C ~/.local/bin cococheck
+    ```
+
+    This installs `cococheck` to `~/.local/bin`. Make sure that this directory is in your `PATH`.
+
+=== "Windows"
+
+    ```powershell
+    $base = "https://github.com/coco-tools/cococheck/releases/latest/download"
+    Invoke-WebRequest "$base/cococheck-x86_64-pc-windows-msvc.zip" `
+      -OutFile "$env:TEMP\cococheck.zip"
+    Expand-Archive "$env:TEMP\cococheck.zip" `
+      "$env:LOCALAPPDATA\Programs\cococheck" -Force
+    ```
+
+    This installs `cococheck.exe` to `%LOCALAPPDATA%\Programs\cococheck`. Make sure that this
+    directory is in your `PATH`.
+
+To install manually, download the archive for your platform from the
 [latest release](https://github.com/coco-tools/cococheck/releases/latest), extract it, and move the
-`cococheck` binary to a directory in your `PATH`. For example, on Linux on x86_64:
-
-```shell
-curl -sSfL https://github.com/coco-tools/cococheck/releases/latest/download/cococheck-x86_64-unknown-linux-musl.tar.gz \
-  | tar -xz -C ~/.local/bin cococheck
-```
-
-Every archive comes with a `.sha256` file with its SHA-256 checksum.
+`cococheck` binary to a directory in your `PATH`. Every archive comes with a `.sha256` file that
+contains its SHA-256 checksum.
 
 With [cargo-binstall](https://github.com/cargo-bins/cargo-binstall), `cargo binstall cococheck`
 downloads the binary for your platform and installs it into Cargo's binary directory.
