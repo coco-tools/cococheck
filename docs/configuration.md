@@ -121,8 +121,17 @@ and the author of an amended commit are also respected.
 | `ignores`              | Regular expressions for further messages to ignore.       | `[]`    |
 | `ignore_authors`       | Regular expressions for the authors of commits to ignore. | `[]`    |
 
-These settings ignore a commit completely. To skip only some rules for a commit, but check it with
-all others, [ignore the commit for these rules](rules.md#ignoring-commits-for-a-rule) instead.
+These settings ignore a commit completely. Every rule also has `ignores` and `ignore_authors`
+settings, which are matched in the same way, but only skip that rule:
+
+| Settings                                                                         | Effect on a matching commit                                                 |
+|----------------------------------------------------------------------------------|-----------------------------------------------------------------------------|
+| Global `ignores` and `ignore_authors`                                            | No rule checks the commit. It only fails if it matches a forbidden pattern. |
+| [`ignores` and `ignore_authors` of a rule](rules.md#ignoring-commits-for-a-rule) | The rule does not check the commit. All other rules check it as usual.      |
+
+Use the global settings for commits that are not meant to follow the conventions at all, like the
+commits of a bot. Use the settings of a rule for commits that follow the conventions, but cannot meet
+a single rule, like release commits without a `Signed-off-by` footer.
 
 ## Forbidden commits
 

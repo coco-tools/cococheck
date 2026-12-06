@@ -43,14 +43,12 @@ rules:
       - '^renovate\[bot\] '
 ```
 
-Every rule has these settings. They are matched like the
-[global settings of the same name](configuration.md#ignored-commits): `ignores` against the whole
-message without trailing whitespace, and `ignore_authors` against the author as `Name <email>`.
+Every rule has these settings. They are matched like the global settings of the same name, see
+[Ignored commits](configuration.md#ignored-commits) for when to use which.
 The rule does not check a commit if any part of its message or author matches one of them, and the
-commit is not listed in the results of the rule in the
-[JSON output](usage.md#json-output). The commit still fails if it matches a
-[forbidden pattern](configuration.md#forbidden-commits) or cannot be parsed. To skip all rules for
-a commit, use the global settings instead.
+commit is not listed in the results of the rule in the [JSON output](usage.md#json-output). The
+commit still fails if it matches a [forbidden pattern](configuration.md#forbidden-commits) or cannot
+be parsed.
 
 | Setting          | Description                                                                 | Default |
 |------------------|-----------------------------------------------------------------------------|---------|
