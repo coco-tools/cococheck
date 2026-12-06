@@ -146,13 +146,12 @@ body. The body is measured as parsed: trailing whitespace is removed from its li
 blank lines between paragraphs count as one. A message without a body has a length of `0`. Both
 limits are unset by default, so the rule passes every commit unless one of them is configured.
 
-| Setting      | Description                                                       | Default |
-|--------------|-------------------------------------------------------------------|---------|
-| `enabled`    | Whether the rule is applied.                                      | `true`  |
-| `severity`   | Whether a violation is an `error` or a `warning`.                 | `error` |
-| `max_length` | The maximum number of characters in the body, or `null` for none. | `null`  |
-| `min_length` | The minimum number of characters in the body, or `null` for none. | `null`  |
-|              | `1` requires a body.                                              |         |
+| Setting      | Description                                                                            | Default |
+|--------------|----------------------------------------------------------------------------------------|---------|
+| `enabled`    | Whether the rule is applied.                                                           | `true`  |
+| `severity`   | Whether a violation is an `error` or a `warning`.                                      | `error` |
+| `max_length` | The maximum number of characters in the body, or `null` for none.                      | `null`  |
+| `min_length` | The minimum number of characters in the body, or `null` for none. `1` requires a body. | `null`  |
 
 ## `body_line_length`
 
