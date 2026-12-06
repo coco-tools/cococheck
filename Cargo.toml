@@ -12,8 +12,8 @@ readme = "README.md"
 keywords.workspace = true
 categories.workspace = true
 # Only package what is needed to build and to document the tool, not the other files in the
-# workspace root.
-include = ["/src/**", "/docs/**", "/LICENSE", "/README.md"]
+# workspace root. Of the documentation, only the Markdown pages, not the files of the website.
+include = ["/src/**", "/docs/**/*.md", "/LICENSE", "/README.md"]
 
 [[bin]]
 name = "cococheck"
