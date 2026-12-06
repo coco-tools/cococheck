@@ -10,19 +10,19 @@ CoCoCheck parses each commit message, applies the enabled [rules](rules.md), and
 commit that fails:
 
 ```text
-Commit 1/3 00e0da6 "Update stuff." failed to parse:
+Commit 1/3 b911299 "Update stuff." failed to parse:
 
 error: invalid header: expected ': ' after the type
   |
 1 | Update stuff.
   |       ^
 
-Commit 3/3 2819a1a "fix(api): Handle errors." failed:
+Commit 3/3 832bc41 "feat(API): Add a timeout" failed:
 
-error[no_description_terminal_punctuation]: Description should not end with terminal punctuation '.'.
+error[scope_case]: Scope 'API' must be lowercase.
   |
-1 | fix(api): Handle errors.
-  |                        ^
+1 | feat(API): Add a timeout
+  |      ^^^
 
 CoCoCheck finished checking 3 commits.
 2 commits failed the checks.
@@ -151,19 +151,19 @@ CoCoCheck then writes a single JSON document to standard output instead of the t
 {
   "commits": [
     {
-      "id": "2819a1a133fa4e1fcefb08f90c1bb2bb8f675c93",
-      "header": "fix(api): Handle errors.",
+      "id": "832bc41cba8735d96b77bc285dd8a05f7da2c5ff",
+      "header": "feat(API): Add a timeout",
       "outcome": "failed",
       "forbidden_pattern": null,
       "parse_error": null,
       "rules": [
         {
-          "rule": "no_description_terminal_punctuation",
+          "rule": "scope_case",
           "severity": "error",
           "violations": [
             {
-              "message": "Description should not end with terminal punctuation '.'.",
-              "span": { "start": 23, "end": 24 }
+              "message": "Scope 'API' must be lowercase.",
+              "span": { "start": 5, "end": 8 }
             }
           ]
         }
