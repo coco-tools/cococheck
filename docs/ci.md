@@ -101,9 +101,21 @@ cococheck:
       --to "${CI_MERGE_REQUEST_SOURCE_BRANCH_SHA:-$CI_COMMIT_SHA}"
 ```
 
-To check pushed commits in a branch pipeline, use `--from "$CI_COMMIT_BEFORE_SHA"` instead. Like
-`github.event.before`, it is all zeros for the first push of a new branch, and may be missing from
-the clone after a force-push; handle these cases like in the GitHub Actions example above.
+To check the pushed commits in a branch pipeline, check the commits after `CI_COMMIT_BEFORE_SHA`.
+For the first push of a new branch, this variable is all zeros, and after a force-push, the commit
+is usually missing from the clone. In both cases, check only the pushed commit:
+
+```yaml
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "push"
+  script:
+    - |
+      if git cat-file -e "$CI_COMMIT_BEFORE_SHA^{commit}" 2> /dev/null; then
+        cococheck --color always --from "$CI_COMMIT_BEFORE_SHA" --to "$CI_COMMIT_SHA"
+      else
+        cococheck --color always "$CI_COMMIT_SHA"
+      fi
+```
 
 ## Pinning the version
 
