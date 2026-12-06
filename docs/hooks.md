@@ -24,6 +24,12 @@ example the message of a merge commit. To create a single commit without running
 Instead of writing the hook by hand, it can be set up with a hook manager. This shares the hook
 with everyone who works on the repository.
 
+!!! note "Requires Rust"
+
+    The pre-commit hook builds CoCoCheck from source with Cargo when it runs for the first time.
+    This requires a [Rust toolchain](installation.md#from-source), version 1.89 or later, on every
+    machine that runs the hook. Lefthook and husky use an installed binary instead.
+
 With [pre-commit](https://pre-commit.com/), add CoCoCheck to the `.pre-commit-config.yaml`, and set
 `rev` to the commit ID of the CoCoCheck version to use:
 
@@ -38,8 +44,7 @@ repos:
 
 Then install the hooks with `pre-commit install`. The `default_install_hook_types` setting makes
 it install the `commit-msg` hook, which pre-commit does not install by default. Without it, run
-`pre-commit install --hook-type commit-msg`. The hook builds CoCoCheck from source with Cargo
-when it is run for the first time, so it requires a [Rust toolchain](installation.md#from-source).
+`pre-commit install --hook-type commit-msg`.
 
 With [Lefthook](https://lefthook.dev/), add CoCoCheck to the `lefthook.yml`, and install the hooks
 with `lefthook install`:
