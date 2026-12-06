@@ -1,6 +1,5 @@
 [project]
-# Update when the site moves to a custom domain.
-site_url = "https://coco-tools.github.io/cococheck/"
+site_url = "https://cococheck.dev/"
 site_name = "CoCoCheck"
 site_description = "A fast checker for Conventional Commits messages, distributed as a single binary"
 
