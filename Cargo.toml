@@ -42,7 +42,7 @@ rust-version = "1.89"
 license = "Apache-2.0"
 authors = ["Martin Nonnenmacher"]
 repository = "https://github.com/coco-tools/cococheck"
-homepage = "https://github.com/coco-tools/cococheck"
+homepage = "https://cococheck.dev"
 keywords = ["conventional-commits", "git", "cli", "commit-message", "linter"]
 categories = ["command-line-utilities", "development-tools"]
 
