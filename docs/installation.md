@@ -1,5 +1,16 @@
 # Installation
 
+CoCoCheck is distributed as a single binary without runtime dependencies. Choose the installation
+method that fits your use case:
+
+- On your own machine, install a [prebuilt binary](#prebuilt-binaries). If you use Rust,
+  `cargo binstall cococheck` installs the same binary.
+- In CI, use the [CoCoCheck action](ci.md#github-actions) in GitHub Actions, which installs
+  CoCoCheck itself, or download a prebuilt binary in the job. See
+  [Using CoCoCheck in CI](ci.md).
+- To build CoCoCheck yourself, or to use the development version, install it
+  [from source](#from-source).
+
 ## Prebuilt binaries
 
 Every [release](https://github.com/coco-tools/cococheck/releases) provides prebuilt binaries for the
