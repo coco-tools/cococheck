@@ -10,7 +10,3 @@
 - [Configuration](configuration.md): The configuration file, ignored and forbidden commits, and the
   parser.
 - [Rules](rules.md): All rules, their settings, and how to change their severity.
-
-For maintainers:
-
-- [Releasing](releasing.md): How CoCoCheck is released.
