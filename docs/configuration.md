@@ -7,117 +7,24 @@ fails with an error instead of picking one. Every section and setting is optiona
 keep their defaults. Unknown keys are rejected, so a typo in a rule name or a setting causes an
 error instead of being silently ignored.
 
-The following file sets every option to its default value:
+For example, the following file allows only some scopes, requires a capitalized description, reports
+long headers as warnings, and requires a `Signed-off-by` footer:
 
 ```yaml
-forbidden: []
-default_ignores: true
-ignore_merge_commits: true
-ignores: []
-ignore_authors: []
-
-parser:
-  footer_detection: last_paragraph
-
 rules:
   allowed_scopes:
-    enabled: true
-    severity: error
-    scopes: []
-    ignores: []
-    ignore_authors: []
-  allowed_types:
-    enabled: true
-    severity: error
-    types: [build, chore, ci, deps, docs, feat, fix, perf, refactor, revert, style, test]
-    ignores: []
-    ignore_authors: []
-  blank_line_before_footer:
-    enabled: true
-    severity: error
-    ignores: []
-    ignore_authors: []
-  body_length:
-    enabled: true
-    severity: error
-    max_length: null
-    min_length: null
-    ignores: []
-    ignore_authors: []
-  body_line_length:
-    enabled: true
-    severity: error
-    max_length: 72
-    ignore_urls: true
-    ignores: []
-    ignore_authors: []
-  breaking_change:
-    enabled: true
-    severity: error
-    footer_required: false
-    marker_required: true
-    ignores: []
-    ignore_authors: []
+    scopes: [cli, core]
   description_case:
-    enabled: true
-    severity: error
-    case: any
-    ignores: []
-    ignore_authors: []
-  footer_length:
-    enabled: true
-    severity: error
-    max_length: null
-    ignores: []
-    ignore_authors: []
-  footer_line_length:
-    enabled: true
-    severity: error
-    max_length: null
-    ignore_urls: true
-    ignores: []
-    ignore_authors: []
+    case: sentence
   header_length:
-    enabled: true
-    severity: error
-    max_length: 72
-    ignores: []
-    ignore_authors: []
-  no_description_terminal_punctuation:
-    enabled: true
-    severity: error
-    characters: .!?
-    ignores: []
-    ignore_authors: []
-  no_trailing_whitespace:
-    enabled: true
-    severity: error
-    ignores: []
-    ignore_authors: []
+    severity: warning
   required_footers:
-    enabled: true
-    severity: error
-    tokens: []
-    ignores: []
-    ignore_authors: []
-  scope_case:
-    enabled: true
-    severity: error
-    case: lower
-    ignores: []
-    ignore_authors: []
-  scope_presence:
-    enabled: true
-    severity: error
-    scope: optional
-    ignores: []
-    ignore_authors: []
-  type_case:
-    enabled: true
-    severity: error
-    ignores: []
-    ignore_authors: []
+    tokens: [Signed-off-by]
 ```
+
+The settings of the [rules](rules.md) are described on a separate page. This page describes the
+other settings. The [default configuration](#default-configuration) at the end of the page lists all
+settings with their default values.
 
 ## Effective configuration
 
@@ -270,3 +177,117 @@ A footer line consists of a token, followed by `: ` or ` #`, and a value, for ex
 `Refs: #123`, `Fixes #42`, or `BREAKING CHANGE: The API has changed`. A token in brackets, like a
 link reference `[1]: https://example.org`, must be followed by `: `, so that a numbered list like
 `[1] #123` is not taken for footers.
+
+## Default configuration
+
+The following file sets every setting to its default value:
+
+```yaml
+forbidden: []
+default_ignores: true
+ignore_merge_commits: true
+ignores: []
+ignore_authors: []
+
+parser:
+  footer_detection: last_paragraph
+
+rules:
+  allowed_scopes:
+    enabled: true
+    severity: error
+    scopes: []
+    ignores: []
+    ignore_authors: []
+  allowed_types:
+    enabled: true
+    severity: error
+    types: [build, chore, ci, deps, docs, feat, fix, perf, refactor, revert, style, test]
+    ignores: []
+    ignore_authors: []
+  blank_line_before_footer:
+    enabled: true
+    severity: error
+    ignores: []
+    ignore_authors: []
+  body_length:
+    enabled: true
+    severity: error
+    max_length: null
+    min_length: null
+    ignores: []
+    ignore_authors: []
+  body_line_length:
+    enabled: true
+    severity: error
+    max_length: 72
+    ignore_urls: true
+    ignores: []
+    ignore_authors: []
+  breaking_change:
+    enabled: true
+    severity: error
+    footer_required: false
+    marker_required: true
+    ignores: []
+    ignore_authors: []
+  description_case:
+    enabled: true
+    severity: error
+    case: any
+    ignores: []
+    ignore_authors: []
+  footer_length:
+    enabled: true
+    severity: error
+    max_length: null
+    ignores: []
+    ignore_authors: []
+  footer_line_length:
+    enabled: true
+    severity: error
+    max_length: null
+    ignore_urls: true
+    ignores: []
+    ignore_authors: []
+  header_length:
+    enabled: true
+    severity: error
+    max_length: 72
+    ignores: []
+    ignore_authors: []
+  no_description_terminal_punctuation:
+    enabled: true
+    severity: error
+    characters: .!?
+    ignores: []
+    ignore_authors: []
+  no_trailing_whitespace:
+    enabled: true
+    severity: error
+    ignores: []
+    ignore_authors: []
+  required_footers:
+    enabled: true
+    severity: error
+    tokens: []
+    ignores: []
+    ignore_authors: []
+  scope_case:
+    enabled: true
+    severity: error
+    case: lower
+    ignores: []
+    ignore_authors: []
+  scope_presence:
+    enabled: true
+    severity: error
+    scope: optional
+    ignores: []
+    ignore_authors: []
+  type_case:
+    enabled: true
+    severity: error
+    ignores: []
+    ignore_authors: []
+```
