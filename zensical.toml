@@ -12,7 +12,7 @@ edit_uri = "edit/main/docs/"
 # `README.md` is the index page, so that the documentation can also be browsed on GitHub.
 nav = [
   { "Guides" = [
-    { "Overview" = "README.md" },
+    { "Introduction" = "README.md" },
     { "Installation" = "installation.md" },
     { "Usage" = "usage.md" },
     { "Git hooks" = "hooks.md" },
@@ -26,8 +26,9 @@ nav = [
 # The CoCo Tools colors and the layout adjustments.
 extra_css = ["stylesheets/extra.css"]
 # `toc.js` wraps long rule names in the table of contents after an underscore, `report.js` colors
-# the examples of the text report like the terminal does.
-extra_javascript = ["javascripts/toc.js", "javascripts/report.js"]
+# the examples of the text report like the terminal does, and `os-tabs.js` selects the tab of the
+# reader's operating system.
+extra_javascript = ["javascripts/toc.js", "javascripts/report.js", "javascripts/os-tabs.js"]
 
 [project.theme]
 # variant = "classic"
@@ -42,7 +43,8 @@ features = [
   "content.code.copy",
   "content.code.select",
   "content.footnote.tooltips",
-  # "content.tabs.link",
+  # Select the same tab in all tabs with the same label, like "Linux", and remember it.
+  "content.tabs.link",
   "content.tooltips",
   # "header.autohide",
   # "navigation.expand",
