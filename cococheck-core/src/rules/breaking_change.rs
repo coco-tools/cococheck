@@ -2,6 +2,9 @@ use crate::parser::{ConventionalCommit, parse_footer_line};
 use crate::rules::{Rule, RuleError, code_block_lines};
 use serde::{Deserialize, Serialize};
 
+/// The tokens of the footers that mark a breaking change.
+const TOKENS: [&str; 2] = ["BREAKING CHANGE", "BREAKING-CHANGE"];
+
 #[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
 #[serde(default)]
 pub struct BreakingChange {
@@ -14,6 +17,9 @@ pub struct BreakingChange {
     /// Whether a line that looks like a `BREAKING CHANGE` footer, but is not uppercase, is reported,
     /// because it does not mark a breaking change.
     pub uppercase_required: bool,
+    /// Whether a `BREAKING CHANGE` footer in the body is reported, because it does not mark a
+    /// breaking change if it is not part of the footers at the end of the message.
+    pub footer_position_required: bool,
 }
 
 impl Default for BreakingChange {
@@ -22,6 +28,7 @@ impl Default for BreakingChange {
             footer_required: false,
             marker_required: true,
             uppercase_required: true,
+            footer_position_required: true,
         }
     }
 }
@@ -63,25 +70,35 @@ impl Rule for BreakingChange {
             _ => vec![],
         };
 
-        if self.uppercase_required {
-            // A token with a space is only parsed as a footer if it is uppercase, so a line with
-            // wrong case can be part of the body or of the value of another footer. A code block
-            // can span both, if one of its paragraphs starts with a line that looks like a footer.
-            let lines = || commit.body_lines.iter().chain(&commit.footer_lines);
-            let lines = lines()
-                .zip(code_block_lines(lines()))
-                .filter_map(|(line, in_code_block)| (!in_code_block).then_some(line));
-            errors.extend(lines.filter_map(|line| {
-                let token = wrong_case_token(&line.text)?;
-                Some(RuleError {
-                    message: format!(
-                        "The footer token '{token}' must be uppercase to mark a breaking change: \
-                        '{}'.",
-                        token.to_uppercase()
-                    ),
-                    span: Some(line.span.start..line.span.start + token.len()),
-                })
-            }));
+        // A token with a space is only parsed as a footer if it is uppercase, so a line with wrong
+        // case can be part of the body or of the value of another footer. A code block can span
+        // both, if one of its paragraphs starts with a line that looks like a footer.
+        let lines = || commit.body_lines.iter().chain(&commit.footer_lines);
+        for (index, (line, in_code_block)) in lines().zip(code_block_lines(lines())).enumerate() {
+            let Some(token) = breaking_change_token(&line.text).filter(|_| !in_code_block) else {
+                continue;
+            };
+            let is_uppercase = TOKENS.contains(&token);
+            let in_body = index < commit.body_lines.len();
+
+            let message = if !is_uppercase && self.uppercase_required {
+                format!(
+                    "The footer token '{token}' must be uppercase to mark a breaking change: '{}'.",
+                    token.to_uppercase()
+                )
+            } else if is_uppercase && in_body && self.footer_position_required {
+                format!(
+                    "The '{token}' footer is part of the body, so it does not mark a breaking \
+                    change. It must be at the end of the message, after a blank line."
+                )
+            } else {
+                continue;
+            };
+
+            errors.push(RuleError {
+                message,
+                span: Some(line.span.start..line.span.start + token.len()),
+            });
         }
 
         errors
@@ -89,27 +106,26 @@ impl Rule for BreakingChange {
 }
 
 /// Return the token of the `line` if it starts like a `BREAKING CHANGE` or `BREAKING-CHANGE`
-/// footer, but the token is not uppercase.
-fn wrong_case_token(line: &str) -> Option<&str> {
-    const TOKENS: [&str; 2] = ["BREAKING CHANGE", "BREAKING-CHANGE"];
-
+/// footer, with any case of the token.
+fn breaking_change_token(line: &str) -> Option<&str> {
     let (token, rest) = line.split_at_checked(TOKENS[0].len())?;
     let is_token = TOKENS.iter().any(|t| token.eq_ignore_ascii_case(t));
     let is_footer = rest.starts_with(": ") || rest.starts_with(" #");
 
-    (is_token && is_footer && !TOKENS.contains(&token)).then_some(token)
+    (is_token && is_footer).then_some(token)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::parser::{ParserConfig, parse_conventional_commit};
+    use crate::parser::{FooterDetection, ParserConfig, parse_conventional_commit};
     use pretty_assertions::assert_eq;
 
     const BOTH: BreakingChange = BreakingChange {
         footer_required: true,
         marker_required: true,
         uppercase_required: true,
+        footer_position_required: true,
     };
 
     fn check(rule: &BreakingChange, message: &str) -> Vec<RuleError> {
@@ -137,8 +153,16 @@ mod tests {
             footer_required: false,
             marker_required: false,
             uppercase_required: false,
+            footer_position_required: false,
         };
         assert!(check(&rule, "feat!: Remove a feature").is_empty());
+        assert!(
+            check(
+                &rule,
+                "feat: Remove a feature\n\nBody\nBREAKING CHANGE: It is gone."
+            )
+            .is_empty()
+        );
         for footer in ["BREAKING CHANGE", "Breaking Change", "breaking-change"] {
             let message = format!("feat: Remove a feature\n\n{footer}: It is gone.");
             assert!(check(&rule, &message).is_empty(), "{message}");
@@ -163,6 +187,7 @@ mod tests {
             footer_required: true,
             marker_required: false,
             uppercase_required: true,
+            footer_position_required: true,
         };
 
         let errors = check(&rule, message);
@@ -183,7 +208,64 @@ mod tests {
     fn does_not_accept_a_breaking_change_in_the_body() {
         // The footer is not separated from the body by a blank line, so it is part of the body.
         let message = "feat!: Remove a feature\n\nBody.\nBREAKING CHANGE: It is gone.";
-        assert_eq!(check(&BOTH, message).len(), 1);
+        let rule = BreakingChange {
+            footer_position_required: false,
+            ..BOTH
+        };
+
+        let errors = check(&rule, message);
+
+        assert_eq!(errors.len(), 1);
+        assert_eq!(errors[0].span, Some(4..5));
+    }
+
+    #[test]
+    fn reports_a_footer_in_the_body() {
+        for token in ["BREAKING CHANGE", "BREAKING-CHANGE"] {
+            for message in [
+                // Not separated from the body by a blank line.
+                format!("feat!: Remove a feature\n\nBody.\n{token}: It is gone."),
+                format!("feat!: Remove a feature\n\nBody\n{token}: It is gone.\n\nRefs: #1"),
+                // Followed by a paragraph that is not a footer.
+                format!("feat!: Remove a feature\n\n{token}: It is gone.\n\nSee the docs."),
+                format!("feat: Remove a feature\n\n{token} #1\n\nSee the docs.\n\nRefs: #1"),
+            ] {
+                let errors = check(&BreakingChange::default(), &message);
+
+                assert_eq!(errors.len(), 1, "{message}");
+                assert_eq!(
+                    errors[0].message,
+                    format!(
+                        "The '{token}' footer is part of the body, so it does not mark a breaking \
+                        change. It must be at the end of the message, after a blank line."
+                    )
+                );
+                assert_eq!(&message[errors[0].span.clone().unwrap()], token);
+            }
+        }
+    }
+
+    #[test]
+    fn reports_a_footer_before_another_footer_paragraph_with_last_paragraph_detection() {
+        let message = "feat!: Remove a feature\n\nBREAKING CHANGE: It is gone.\n\nRefs: #1";
+        let last_paragraph = ParserConfig {
+            footer_detection: FooterDetection::LastParagraph,
+        };
+        let rule = BreakingChange::default();
+
+        assert!(check(&rule, message).is_empty());
+
+        let commit = parse_conventional_commit(message, &last_paragraph).unwrap();
+        let errors = rule.check(&commit);
+        assert_eq!(errors.len(), 1);
+        assert_eq!(&message[errors[0].span.clone().unwrap()], "BREAKING CHANGE");
+    }
+
+    #[test]
+    fn does_not_report_a_footer_in_a_code_block() {
+        let message =
+            "feat: Change a feature\n\nThe output is:\n```\nBREAKING CHANGE: It is gone.\n```";
+        assert!(check(&BreakingChange::default(), message).is_empty());
     }
 
     #[test]
