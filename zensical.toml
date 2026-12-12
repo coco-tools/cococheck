@@ -18,6 +18,7 @@ nav = [
     { "CI" = "ci.md" },
   ] },
   { "Reference" = [
+    { "Message structure" = "message-structure.md" },
     { "Configuration" = "configuration.md" },
     { "Rules" = "rules.md" },
   ] },

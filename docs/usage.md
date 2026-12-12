@@ -6,8 +6,8 @@ Run `cococheck` in a Git repository to check all commits up to `HEAD`:
 cococheck
 ```
 
-CoCoCheck parses each commit message, applies the enabled [rules](rules.md), and reports every
-commit that fails:
+CoCoCheck [parses](message-structure.md) each commit message, applies the enabled
+[rules](rules.md), and reports every commit that fails:
 
 ```text
 Commit 1/3 b911299 "Update stuff." failed to parse:
@@ -116,7 +116,8 @@ error[body_line_length]: Body line 2 exceeds maximum length of 72 characters (ac
   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 ```
 
-A commit that cannot be parsed is reported the same way, with a snippet that marks the problem:
+A commit that [cannot be parsed](message-structure.md#parse-errors) is reported the same way,
+with a snippet that marks the problem:
 
 ```text
 Commit 1/1 c5d6497 "feat(): Add a new feature" failed to parse:
