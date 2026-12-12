@@ -15,6 +15,10 @@
     "rust": "1.100"
   },
   "rangeStrategy": "bump",
+  "lockFileMaintenance": {
+    "description": "The commit message is added to the changelog, so describe the change for the users instead of naming the Renovate feature.",
+    "commitMessageAction": "Update locked dependencies"
+  },
   "packageRules": [
     {
       "description": "Updates of GitHub Actions only change the CI. Use the `ci` type for them instead of `deps`, so that they are not added to the changelog.",
