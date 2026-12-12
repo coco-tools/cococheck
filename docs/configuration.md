@@ -26,6 +26,9 @@ The settings of the [rules](rules.md) are described on a separate page. This pag
 other settings. The [default configuration](#default-configuration) at the end of the page lists all
 settings with their default values.
 
+The checks of the parser, which are applied before the rules, cannot be configured. They are
+described in [Message structure](message-structure.md).
+
 ## Effective configuration
 
 To see which configuration CoCoCheck uses, pass `--print-config`. CoCoCheck then prints the
@@ -40,15 +43,6 @@ cococheck --print-config > cococheck.yml
 
 `--print-config` respects `--repository` and `--config`, but cannot be combined with the options that
 select the commits to check.
-
-## Message structure
-
-Independent of the configured rules, every commit message must have a valid Conventional Commits
-header of the form `type(scope)!: description`, where the scope and the `!` are optional. If the
-message has a body, the header must be followed by a blank line. A commit that does not meet
-these requirements fails with a parse error, and no rules are applied to it. Commits that are
-[ignored](#ignored-commits) are neither parsed nor checked by the rules, but they still fail if
-they match a [forbidden pattern](#forbidden-commits).
 
 ## Ignored commits
 
@@ -169,7 +163,8 @@ configuration file that is passed with `--config` in CI.
 
 ## Parser
 
-The `parser` section controls how CoCoCheck splits a message into header, body, and footers.
+The `parser` section controls how CoCoCheck splits a message into header, body, and footers, as
+described in [Message structure](message-structure.md).
 
 | Setting            | Description                                                        | Default               |
 |--------------------|--------------------------------------------------------------------|-----------------------|
@@ -184,10 +179,8 @@ The `parser` section controls how CoCoCheck splits a message into header, body, 
   footer, which matches how Git detects trailers. A footer paragraph that is followed by another
   one is parsed as body, so a `BREAKING CHANGE` footer in it is not recognized.
 
-A footer line consists of a token, followed by `: ` or ` #`, and a value, for example
-`Refs: #123`, `Fixes #42`, or `BREAKING CHANGE: The API has changed`. A token in brackets, like a
-link reference `[1]: https://example.org`, must be followed by `: `, so that a numbered list like
-`[1] #123` is not taken for footers.
+The syntax of footer lines is described in
+[Body and footers](message-structure.md#body-and-footers).
 
 ## Default configuration
 

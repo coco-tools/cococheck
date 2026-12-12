@@ -133,6 +133,8 @@ The documentation is also available as a website at [cococheck.dev](https://coco
   hook manager.
 - [Using CoCoCheck in CI](docs/ci.md): Checking pull requests and pushes in GitHub Actions and
   GitLab CI.
+- [Message structure](docs/message-structure.md): How a message is split into header, body, and
+  footers, and the checks of the parser that cannot be configured.
 - [Configuration](docs/configuration.md): The configuration file, ignored and forbidden commits,
   and the parser.
 - [Rules](docs/rules.md): All rules, their settings, and how to change their severity.

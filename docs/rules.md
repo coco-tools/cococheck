@@ -47,8 +47,8 @@ Every rule has these settings. They are matched like the global settings of the 
 [Ignored commits](configuration.md#ignored-commits) for when to use which.
 The rule does not check a commit if any part of its message or author matches one of them, and the
 commit is not listed in the results of the rule in the [JSON output](usage.md#json-output). The
-commit still fails if it matches a [forbidden pattern](configuration.md#forbidden-commits) or cannot
-be parsed.
+commit still fails if it matches a [forbidden pattern](configuration.md#forbidden-commits) or
+[cannot be parsed](message-structure.md#parse-errors).
 
 | Setting          | Description                                                                 | Default |
 |------------------|-----------------------------------------------------------------------------|---------|
@@ -61,6 +61,11 @@ The following table lists all rules in the order of the parts of the message the
 header, the body, the footers, and the whole message. The last column shows what a rule checks with
 the default configuration. Some rules only take effect when they are configured, for example with a
 list of scopes or a length limit.
+
+The rules are only applied to messages that can be parsed. An invalid header, like
+`feat(): Add a feature`, or a missing blank line after the header is a
+[parse error](message-structure.md#parse-errors), which cannot be disabled or reported as a
+warning.
 
 | Rule                                                                          | Checks                                                                  | Default                 |
 |-------------------------------------------------------------------------------|-------------------------------------------------------------------------|-------------------------|
@@ -186,8 +191,8 @@ rules:
 ```
 
 Like the other footers, a `BREAKING CHANGE` footer is only recognized after a blank line, at the end
-of the message, as described for the [parser](configuration.md#parser). To allow a footer without a
-`!`, set `marker_required` to `false`.
+of the message, as described in [Body and footers](message-structure.md#body-and-footers). To allow
+a footer without a `!`, set `marker_required` to `false`.
 
 The specification requires the token to be uppercase, so a footer like `Breaking Change: …` or
 `breaking-change: …` does not mark a breaking change. As this is most likely a mistake, the rule
