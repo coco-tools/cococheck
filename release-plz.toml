@@ -65,3 +65,20 @@ commit_parsers = [
 ]
 # Never skip a commit with a breaking change, even if it is not recognized by the parsers above.
 protect_breaking_commits = true
+# The default template of release-plz, with the difference that commits with the same message are
+# only listed once per group. Otherwise, the changelog lists the lock file maintenance of Renovate
+# once for each time it ran since the last release.
+body = """
+
+## [{{ version }}]{%- if release_link -%}({{ release_link }}){% endif %} - {{ timestamp | date(format="%Y-%m-%d") }}
+{% for group, commits in commits | group_by(attribute="group") %}
+### {{ group | upper_first }}
+
+{% for commit in commits | unique(attribute="message") %}
+{%- if commit.scope -%}
+- *({{commit.scope}})* {% if commit.breaking %}[**breaking**] {% endif %}{{ commit.message }}{%- if commit.links %} ({% for link in commit.links %}[{{link.text}}]({{link.href}}) {% endfor -%}){% endif %}
+{% else -%}
+- {% if commit.breaking %}[**breaking**] {% endif %}{{ commit.message }}
+{% endif -%}
+{% endfor -%}
+{% endfor %}"""
