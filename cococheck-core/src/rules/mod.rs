@@ -1,4 +1,4 @@
-use crate::parser::ConventionalCommit;
+use crate::parser::{ConventionalCommit, Line};
 use crate::pattern::Patterns;
 use regex::regex;
 use serde::de::value::{MapAccessDeserializer, StringDeserializer};
@@ -206,6 +206,33 @@ fn scope_span(commit: &ConventionalCommit) -> Option<std::ops::Range<usize>> {
         .scope
         .as_ref()
         .map(|scope| start..start + scope.len())
+}
+
+/// Return for each of the `lines` whether it is part of a fenced code block, including the fences.
+/// A code block can contain empty lines, so it can span multiple paragraphs.
+fn code_block_lines<'a>(lines: impl IntoIterator<Item = &'a Line>) -> Vec<bool> {
+    let mut fence: Option<&str> = None;
+
+    lines
+        .into_iter()
+        .map(|line| {
+            let text = line.text.trim_start();
+            match fence {
+                Some(open) => {
+                    if text.starts_with(open) {
+                        fence = None;
+                    }
+                    true
+                }
+                None => {
+                    fence = ["```", "~~~"]
+                        .into_iter()
+                        .find(|marker| text.starts_with(marker));
+                    fence.is_some()
+                }
+            }
+        })
+        .collect()
 }
 
 impl<R: Default> Default for RuleConfig<R> {

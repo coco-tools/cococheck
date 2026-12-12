@@ -1,5 +1,5 @@
-use super::{Rule, RuleError};
-use crate::parser::{ConventionalCommit, Line, parse_footer_line};
+use super::{Rule, RuleError, code_block_lines};
+use crate::parser::{ConventionalCommit, parse_footer_line};
 use serde::{Deserialize, Serialize};
 
 #[derive(Clone, Debug, Default, Deserialize, PartialEq, Serialize)]
@@ -66,33 +66,6 @@ impl Rule for BlankLineBeforeFooter {
 fn ends_sentence(line: &str) -> bool {
     line.trim_end_matches([')', ']', '"', '\'', '`'])
         .ends_with(['.', '!', '?'])
-}
-
-/// Return for each of the `lines` whether it is part of a fenced code block, including the fences.
-/// A code block can contain empty lines, so it can span multiple paragraphs.
-fn code_block_lines(lines: &[Line]) -> Vec<bool> {
-    let mut fence: Option<&str> = None;
-
-    lines
-        .iter()
-        .map(|line| {
-            let text = line.text.trim_start();
-            match fence {
-                Some(open) => {
-                    if text.starts_with(open) {
-                        fence = None;
-                    }
-                    true
-                }
-                None => {
-                    fence = ["```", "~~~"]
-                        .into_iter()
-                        .find(|marker| text.starts_with(marker));
-                    fence.is_some()
-                }
-            }
-        })
-        .collect()
 }
 
 #[cfg(test)]
