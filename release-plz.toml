@@ -38,6 +38,12 @@ version_group = "cococheck"
 semver_check = false
 
 [changelog]
+# Renovate used "Lock file maintenance" as the commit message before it was configured to use a
+# message that describes the change. Rewrite the old commits, so that the changelog uses the same
+# entry for all of them.
+commit_preprocessors = [
+    { pattern = '^deps: Lock file maintenance', replace = "deps: Update locked dependencies" },
+]
 # Only add the commits that matter to users of CoCoCheck to the changelog, grouped by their type.
 # The groups are sorted alphabetically, so the name of the group for the dependency updates is
 # chosen to be the last one.
