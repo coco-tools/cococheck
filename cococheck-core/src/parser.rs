@@ -131,10 +131,10 @@ pub struct ParserConfig {
 #[serde(rename_all = "snake_case")]
 pub enum FooterDetection {
     /// Only the last paragraph can contain footers, if its first line is a footer.
-    #[default]
     LastParagraph,
 
     /// All trailing paragraphs whose first line is a footer contain footers.
+    #[default]
     TrailingParagraphs,
 }
 
@@ -856,7 +856,7 @@ mod tests {
         let message =
             "feat: x\r\n\r\nBody.\r\n\r\nRefs: #1  \r\n  continued\r\n\r\n\r\nFixes #2\r\n";
 
-        let commit = parse_conventional_commit(message, &TRAILING_PARAGRAPHS).unwrap();
+        let commit = parse_conventional_commit(message, &ParserConfig::default()).unwrap();
 
         assert_eq!(
             commit.footer_lines,
@@ -958,8 +958,8 @@ mod tests {
         );
     }
 
-    const TRAILING_PARAGRAPHS: ParserConfig = ParserConfig {
-        footer_detection: FooterDetection::TrailingParagraphs,
+    const LAST_PARAGRAPH: ParserConfig = ParserConfig {
+        footer_detection: FooterDetection::LastParagraph,
     };
 
     fn line(text: &str, span: Range<usize>) -> Line {
@@ -992,7 +992,7 @@ mod tests {
         "#,
         );
 
-        for config in [ParserConfig::default(), TRAILING_PARAGRAPHS] {
+        for config in [ParserConfig::default(), LAST_PARAGRAPH] {
             let commit = parse_conventional_commit(message, &config).unwrap();
             assert_eq!(
                 commit.body,
@@ -1003,27 +1003,40 @@ mod tests {
     }
 
     #[test]
-    fn detects_only_last_paragraph_as_footer_by_default() {
+    fn detects_only_last_paragraph_as_footer() {
         let message = "feat: add new feature\n\nBody.\n\nRefs: #1\n\nSigned-off-by: John Doe";
 
-        let commit = parse_conventional_commit(message, &ParserConfig::default()).unwrap();
+        let commit = parse_conventional_commit(message, &LAST_PARAGRAPH).unwrap();
 
         assert_eq!(commit.body, Some("Body.\n\nRefs: #1".to_string()));
         assert_eq!(commit.footer, vec![footer("Signed-off-by", "John Doe")]);
     }
 
     #[test]
-    fn detects_trailing_paragraphs_as_footers() {
+    fn detects_trailing_paragraphs_as_footers_by_default() {
         let message =
             "feat: add new feature\n\nBody.\n\n\nRefs: #1\n\n\nSigned-off-by: John Doe\n\n";
 
-        let commit = parse_conventional_commit(message, &TRAILING_PARAGRAPHS).unwrap();
+        let commit = parse_conventional_commit(message, &ParserConfig::default()).unwrap();
 
         assert_eq!(commit.body, Some("Body.".to_string()));
         assert_eq!(
             commit.footer,
             vec![footer("Refs", "#1"), footer("Signed-off-by", "John Doe")]
         );
+    }
+
+    #[test]
+    fn detects_breaking_change_footer_before_other_footer_paragraph() {
+        let message = "feat: add new feature\n\nBody.\n\nBREAKING CHANGE: major update\n\n\
+            Signed-off-by: John Doe";
+
+        let commit = parse_conventional_commit(message, &ParserConfig::default()).unwrap();
+        assert!(commit.is_breaking_change);
+        assert_eq!(commit.body, Some("Body.".to_string()));
+
+        let commit = parse_conventional_commit(message, &LAST_PARAGRAPH).unwrap();
+        assert!(!commit.is_breaking_change);
     }
 
     #[test]
@@ -1044,7 +1057,7 @@ mod tests {
     fn parses_footers_without_body() {
         let message = "feat: add new feature\n\nRefs: #1\n\nSigned-off-by: John Doe";
 
-        let commit = parse_conventional_commit(message, &TRAILING_PARAGRAPHS).unwrap();
+        let commit = parse_conventional_commit(message, &ParserConfig::default()).unwrap();
 
         assert_eq!(commit.body, None);
         assert_eq!(

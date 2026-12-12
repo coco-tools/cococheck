@@ -171,16 +171,18 @@ configuration file that is passed with `--config` in CI.
 
 The `parser` section controls how CoCoCheck splits a message into header, body, and footers.
 
-| Setting            | Description                                                        | Default          |
-|--------------------|--------------------------------------------------------------------|------------------|
-| `footer_detection` | Which paragraphs at the end of the message are treated as footers. | `last_paragraph` |
+| Setting            | Description                                                        | Default               |
+|--------------------|--------------------------------------------------------------------|-----------------------|
+| `footer_detection` | Which paragraphs at the end of the message are treated as footers. | `trailing_paragraphs` |
 
 `footer_detection` accepts the following values:
 
-- `last_paragraph`: Only the last paragraph can contain footers, and only if its first line is a
-  footer.
 - `trailing_paragraphs`: Every paragraph at the end of the message whose first line is a footer
-  contains footers. Use this if footers in your repository are sometimes separated by blank lines.
+  contains footers, so that footers can be separated by blank lines, like a `BREAKING CHANGE` footer
+  that is followed by a `Signed-off-by` footer.
+- `last_paragraph`: Only the last paragraph can contain footers, and only if its first line is a
+  footer, which matches how Git detects trailers. A footer paragraph that is followed by another
+  one is parsed as body, so a `BREAKING CHANGE` footer in it is not recognized.
 
 A footer line consists of a token, followed by `: ` or ` #`, and a value, for example
 `Refs: #123`, `Fixes #42`, or `BREAKING CHANGE: The API has changed`. A token in brackets, like a
@@ -199,7 +201,7 @@ ignores: []
 ignore_authors: []
 
 parser:
-  footer_detection: last_paragraph
+  footer_detection: trailing_paragraphs
 
 rules:
   allowed_scopes:
