@@ -43,7 +43,7 @@ impl Rule for FooterLength {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::parser::{FooterDetection, ParserConfig, parse_conventional_commit};
+    use crate::parser::{ParserConfig, parse_conventional_commit};
     use pretty_assertions::assert_eq;
 
     fn check(max_length: Option<usize>, message: &str, config: &ParserConfig) -> Vec<RuleError> {
@@ -77,9 +77,7 @@ mod tests {
         // The footers have 16 characters, counting the empty line and two line breaks, but more
         // bytes.
         let message = "feat: Add a feature\n\nRefs: Ä\n\n\n\nBy: Bäm";
-        let config = ParserConfig {
-            footer_detection: FooterDetection::TrailingParagraphs,
-        };
+        let config = ParserConfig::default();
 
         assert!(check(Some(16), message, &config).is_empty());
         assert_eq!(check(Some(15), message, &config).len(), 1);

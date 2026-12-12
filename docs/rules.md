@@ -117,9 +117,9 @@ Refs: #123
 ```
 
 A paragraph that starts with a footer line is not reported, because it is a footer paragraph that is
-followed by another one, which is parsed as body with the default `footer_detection` setting. Use
-the `trailing_paragraphs` [footer detection](configuration.md#parser) to parse it as footers. Lines
-in fenced code blocks, which start and end with ```` ``` ```` or `~~~`, are not reported either.
+followed by another one, which is only parsed as body with the `last_paragraph`
+[footer detection](configuration.md#parser). Lines in fenced code blocks, which start and end with
+```` ``` ```` or `~~~`, are not reported either.
 
 To not report prose that looks like a footer, like the second line of
 `There are multiple\nimplementations: One for files and one for databases.`, a footer line is only

@@ -23,7 +23,7 @@ impl Rule for BlankLineBeforeFooter {
 
         // A paragraph that starts with a footer is not a body paragraph with a footer that misses
         // a blank line, but a footer paragraph that is followed by another one. It is parsed as
-        // body because only the last paragraph can contain footers with the default footer
+        // body if only the last paragraph can contain footers, as configured by the footer
         // detection.
         if last_paragraph
             .first()
@@ -98,11 +98,15 @@ fn code_block_lines(lines: &[Line]) -> Vec<bool> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::parser::{ParserConfig, parse_conventional_commit};
+    use crate::parser::{FooterDetection, ParserConfig, parse_conventional_commit};
     use pretty_assertions::assert_eq;
 
     fn check(message: &str) -> Vec<RuleError> {
-        let commit = parse_conventional_commit(message, &ParserConfig::default()).unwrap();
+        check_with(message, &ParserConfig::default())
+    }
+
+    fn check_with(message: &str, config: &ParserConfig) -> Vec<RuleError> {
+        let commit = parse_conventional_commit(message, config).unwrap();
         BlankLineBeforeFooter::default().check(&commit)
     }
 
@@ -134,17 +138,24 @@ mod tests {
 
     #[test]
     fn succeeds_for_footer_paragraph_followed_by_another_footer_paragraph() {
-        let message = "feat(orchestrator): Set the transaction isolation level to serializable\n\n\
+        // With the last paragraph detection, the first footer paragraph is parsed as body.
+        let last_paragraph = ParserConfig {
+            footer_detection: FooterDetection::LastParagraph,
+        };
+
+        for message in [
+            "feat(orchestrator): Set the transaction isolation level to serializable\n\n\
             When handling jobs, it is necessary to avoid phantom reads [1].\n\n\
             [1]: https://www.postgresql.org/docs/current/transaction-iso.html\n\
             [2]: https://wiki.postgresql.org/wiki/Serializable\n\n\
-            Signed-off-by: Jane Doe <jane@example.com>";
-        assert!(check(message).is_empty());
-
-        let message = "fix: Fix the bugs\n\nThis is the body.\n\n\
+            Signed-off-by: Jane Doe <jane@example.com>",
+            "fix: Fix the bugs\n\nThis is the body.\n\n\
             Fixes #803.\nFixes #882.\n\n\
-            Signed-off-by: Jane Doe <jane@example.com>";
-        assert!(check(message).is_empty());
+            Signed-off-by: Jane Doe <jane@example.com>",
+        ] {
+            assert!(check(message).is_empty(), "{message}");
+            assert!(check_with(message, &last_paragraph).is_empty(), "{message}");
+        }
     }
 
     #[test]

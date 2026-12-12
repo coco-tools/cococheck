@@ -593,7 +593,7 @@ mod tests {
         );
         assert_eq!(
             ParserConfig::default().footer_detection,
-            FooterDetection::LastParagraph
+            FooterDetection::TrailingParagraphs
         );
     }
 
@@ -601,12 +601,12 @@ mod tests {
     fn read_footer_detection() {
         let yaml = r#"
         parser:
-          footer_detection: trailing_paragraphs
+          footer_detection: last_paragraph
         "#;
         let config = parse_config(yaml).unwrap();
         assert_eq!(
             config.parser.footer_detection,
-            FooterDetection::TrailingParagraphs
+            FooterDetection::LastParagraph
         );
     }
 
@@ -1139,7 +1139,7 @@ mod tests {
             "ignore_merge_commits: true",
             "ignores: []",
             "ignore_authors: []",
-            "footer_detection: last_paragraph",
+            "footer_detection: trailing_paragraphs",
             "allowed_types:",
             "type_case:",
             "max_length: 72",
@@ -1159,7 +1159,7 @@ mod tests {
           - "it's: # not a comment"
           - '- not a list'
         parser:
-          footer_detection: trailing_paragraphs
+          footer_detection: last_paragraph
         rules:
           allowed_scopes:
             scopes: [cli, core]
@@ -1192,7 +1192,7 @@ mod tests {
         assert!(!parsed.default_ignores);
         assert_eq!(
             parsed.parser.footer_detection,
-            FooterDetection::TrailingParagraphs
+            FooterDetection::LastParagraph
         );
         assert_eq!(parsed.rules.allowed_scopes, config.rules.allowed_scopes);
         assert_eq!(parsed.rules.description_case, config.rules.description_case);
