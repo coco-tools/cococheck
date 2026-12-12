@@ -241,6 +241,7 @@ rules:
     footer_required: false
     marker_required: true
     uppercase_required: true
+    footer_position_required: true
     ignores: []
     ignore_authors: []
   description_case:

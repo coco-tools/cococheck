@@ -195,13 +195,20 @@ reports every line of the body and the footers that starts with such a token, fo
 ` #`, except lines in fenced code blocks. To allow these lines, for example because they are used in
 prose, set `uppercase_required` to `false`.
 
-| Setting              | Description                                                         | Default |
-|----------------------|---------------------------------------------------------------------|---------|
-| `enabled`            | Whether the rule is applied.                                        | `true`  |
-| `severity`           | Whether a violation is an `error` or a `warning`.                   | `error` |
-| `footer_required`    | Whether a `!` in the header requires a `BREAKING CHANGE` footer.    | `false` |
-| `marker_required`    | Whether a `BREAKING CHANGE` footer requires a `!` in the header.    | `true`  |
-| `uppercase_required` | Whether a breaking change footer that is not uppercase is reported. | `true`  |
+A `BREAKING CHANGE` footer that is not part of the footers does not mark a breaking change either,
+for example because it is not separated from the body by a blank line, or because it is followed by
+a paragraph that is not a footer. The rule therefore reports every line of the body that starts with
+the uppercase token, followed by `: ` or ` #`, except lines in fenced code blocks. To allow these
+lines, set `footer_position_required` to `false`.
+
+| Setting                    | Description                                                         | Default |
+|----------------------------|---------------------------------------------------------------------|---------|
+| `enabled`                  | Whether the rule is applied.                                        | `true`  |
+| `severity`                 | Whether a violation is an `error` or a `warning`.                   | `error` |
+| `footer_required`          | Whether a `!` in the header requires a `BREAKING CHANGE` footer.    | `false` |
+| `marker_required`          | Whether a `BREAKING CHANGE` footer requires a `!` in the header.    | `true`  |
+| `uppercase_required`       | Whether a breaking change footer that is not uppercase is reported. | `true`  |
+| `footer_position_required` | Whether a `BREAKING CHANGE` footer in the body is reported.         | `true`  |
 
 ## `description_case`
 

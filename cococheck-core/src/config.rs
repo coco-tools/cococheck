@@ -850,6 +850,7 @@ mod tests {
             footer_required: true
             marker_required: true
             uppercase_required: false
+            footer_position_required: false
         "#;
         let config = parse_config(yaml).unwrap();
         assert_eq!(
@@ -858,6 +859,7 @@ mod tests {
                 footer_required: true,
                 marker_required: true,
                 uppercase_required: false,
+                footer_position_required: false,
             }
         );
     }
