@@ -189,12 +189,19 @@ Like the other footers, a `BREAKING CHANGE` footer is only recognized after a bl
 of the message, as described for the [parser](configuration.md#parser). To allow a footer without a
 `!`, set `marker_required` to `false`.
 
-| Setting           | Description                                                      | Default |
-|-------------------|------------------------------------------------------------------|---------|
-| `enabled`         | Whether the rule is applied.                                     | `true`  |
-| `severity`        | Whether a violation is an `error` or a `warning`.                | `error` |
-| `footer_required` | Whether a `!` in the header requires a `BREAKING CHANGE` footer. | `false` |
-| `marker_required` | Whether a `BREAKING CHANGE` footer requires a `!` in the header. | `true`  |
+The specification requires the token to be uppercase, so a footer like `Breaking Change: …` or
+`breaking-change: …` does not mark a breaking change. As this is most likely a mistake, the rule
+reports every line of the body and the footers that starts with such a token, followed by `: ` or
+` #`, except lines in fenced code blocks. To allow these lines, for example because they are used in
+prose, set `uppercase_required` to `false`.
+
+| Setting              | Description                                                         | Default |
+|----------------------|---------------------------------------------------------------------|---------|
+| `enabled`            | Whether the rule is applied.                                        | `true`  |
+| `severity`           | Whether a violation is an `error` or a `warning`.                   | `error` |
+| `footer_required`    | Whether a `!` in the header requires a `BREAKING CHANGE` footer.    | `false` |
+| `marker_required`    | Whether a `BREAKING CHANGE` footer requires a `!` in the header.    | `true`  |
+| `uppercase_required` | Whether a breaking change footer that is not uppercase is reported. | `true`  |
 
 ## `description_case`
 

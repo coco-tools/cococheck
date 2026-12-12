@@ -240,6 +240,7 @@ rules:
     severity: error
     footer_required: false
     marker_required: true
+    uppercase_required: true
     ignores: []
     ignore_authors: []
   description_case:

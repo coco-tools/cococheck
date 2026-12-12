@@ -849,6 +849,7 @@ mod tests {
           breaking_change:
             footer_required: true
             marker_required: true
+            uppercase_required: false
         "#;
         let config = parse_config(yaml).unwrap();
         assert_eq!(
@@ -856,6 +857,7 @@ mod tests {
             BreakingChange {
                 footer_required: true,
                 marker_required: true,
+                uppercase_required: false,
             }
         );
     }
