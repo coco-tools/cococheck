@@ -682,6 +682,31 @@ mod tests {
         );
     }
 
+    // Quoted scalars are strings in YAML 1.2, so they are not converted to numbers or booleans.
+    #[test]
+    fn fails_for_quoted_number() {
+        let yaml = r#"
+        rules:
+          header_length:
+            max_length: "50"
+        "#;
+        assert!(matches!(parse_config(yaml), Err(ConfigError::Parse { .. })));
+    }
+
+    #[test]
+    fn fails_for_quoted_boolean() {
+        for yaml in [
+            "default_ignores: 'false'",
+            "rules:\n  header_length:\n    enabled: 'false'",
+            "rules:\n  body_line_length:\n    ignore_urls: \"false\"",
+        ] {
+            assert!(
+                matches!(parse_config(yaml), Err(ConfigError::Parse { .. })),
+                "{yaml}"
+            );
+        }
+    }
+
     #[test]
     fn read_default_value_for_missing_properties() {
         let yaml = r#"
