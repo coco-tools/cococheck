@@ -65,20 +65,34 @@ commit_parsers = [
 ]
 # Never skip a commit with a breaking change, even if it is not recognized by the parsers above.
 protect_breaking_commits = true
-# The default template of release-plz, with the difference that commits with the same message are
-# only listed once per group. Otherwise, the changelog lists the lock file maintenance of Renovate
-# once for each time it ran since the last release.
+# The default template of release-plz, with these differences:
+# - A "Breaking changes" section at the top lists all breaking changes of the release, each with the
+#   text of its `BREAKING CHANGE` footer, or with its description if it has no such footer, so that
+#   users see in one place what they have to change when they upgrade.
+# - The breaking changes are listed first in each group.
+# - Commits with the same message are only listed once per group. Otherwise, the changelog lists the
+#   lock file maintenance of Renovate once for each time it ran since the last release.
 body = """
 
 ## [{{ version }}]{%- if release_link -%}({{ release_link }}){% endif %} - {{ timestamp | date(format="%Y-%m-%d") }}
+{%- set breaking_commits = commits | filter(attribute="breaking", value=true) | unique(attribute="message") %}
+{%- if breaking_commits %}
+
+### Breaking changes
+{% for commit in breaking_commits %}
+- {% if commit.scope %}*({{ commit.scope }})* {% endif %}{{ commit.breaking_description | trim | replace(from="\n", to=" ") }}
+{%- endfor %}
+{%- endif %}
 {% for group, commits in commits | group_by(attribute="group") %}
 ### {{ group | upper_first }}
 
-{% for commit in commits | unique(attribute="message") %}
+{% for breaking in [true, false] -%}
+{% for commit in commits | filter(attribute="breaking", value=breaking) | unique(attribute="message") %}
 {%- if commit.scope -%}
 - *({{commit.scope}})* {% if commit.breaking %}[**breaking**] {% endif %}{{ commit.message }}{%- if commit.links %} ({% for link in commit.links %}[{{link.text}}]({{link.href}}) {% endfor -%}){% endif %}
 {% else -%}
 - {% if commit.breaking %}[**breaking**] {% endif %}{{ commit.message }}
 {% endif -%}
+{% endfor -%}
 {% endfor -%}
 {% endfor %}"""
