@@ -18,3 +18,357 @@ excludes:
       comment: >-
         Only used to build CoCoCheck, for example to compile the C code of libgit2, not part of the
         released binaries.
+# Package configurations whose conclusions depend on how the dependencies are built for CoCoCheck,
+# or which need more judgement than reading the matched line. Those that are easy to verify belong
+# to https://github.com/oss-review-toolkit/ort-config instead. The ORT Server only applies them if
+# repository package configurations are enabled.
+package_configurations:
+  - id: "Crate::libgit2-sys:0.18.8+1.9.7"
+    source_artifact_url: "https://crates.io/api/v1/crates/libgit2-sys/0.18.8+1.9.7/download"
+    path_excludes:
+      - pattern: "libgit2-sys-0.18.8+1.9.7/libgit2/README.md"
+        reason: "DOCUMENTATION_OF"
+      - pattern: "libgit2-sys-0.18.8+1.9.7/libgit2/cmake/**"
+        reason: "BUILD_TOOL_OF"
+        comment: >-
+          CMake modules of the upstream CMake build, which build.rs does not use.
+      - pattern: "libgit2-sys-0.18.8+1.9.7/libgit2/deps/chromium-zlib/**"
+        reason: "OTHER"
+        comment: >-
+          Never compiled, build.rs links zlib from the libz-sys crate instead.
+      - pattern: "libgit2-sys-0.18.8+1.9.7/libgit2/deps/ntlmclient/**"
+        reason: "OTHER"
+        comment: >-
+          Never compiled, build.rs does not build the NTLM client.
+      - pattern: "libgit2-sys-0.18.8+1.9.7/libgit2/deps/winhttp/**"
+        reason: "OTHER"
+        comment: >-
+          Never compiled, build.rs links the system winhttp library on Windows instead.
+      - pattern: "libgit2-sys-0.18.8+1.9.7/libgit2/deps/zlib/**"
+        reason: "OTHER"
+        comment: >-
+          Never compiled, build.rs links zlib from the libz-sys crate instead.
+      - pattern: "libgit2-sys-0.18.8+1.9.7/libgit2/git.git-authors"
+        reason: "DOCUMENTATION_OF"
+      - pattern: "libgit2-sys-0.18.8+1.9.7/libgit2/include/git2/stdint.h"
+        reason: "OTHER"
+        comment: >-
+          Replacement of stdint.h for old Microsoft Visual Studio versions, which is not included by
+          any libgit2 header or source file.
+      - pattern: "libgit2-sys-0.18.8+1.9.7/libgit2/script/**"
+        reason: "BUILD_TOOL_OF"
+        comment: >-
+          Scripts and static analysis models of the upstream CI, which are not part of the built
+          library.
+      - pattern: "libgit2-sys-0.18.8+1.9.7/libgit2/src/cli/**"
+        reason: "OTHER"
+        comment: >-
+          Source code of the git2 command line tool, which build.rs does not build.
+      - pattern: "libgit2-sys-0.18.8+1.9.7/libgit2/src/libgit2/streams/openssl_dynamic.*"
+        reason: "OPTIONAL_COMPONENT_OF"
+        comment: >-
+          Only used if GIT_OPENSSL_DYNAMIC is defined, which build.rs never does.
+    license_finding_curations:
+      - path: "libgit2-sys-0.18.8+1.9.7/libgit2/**"
+        start_lines: "4"
+        line_count: 2
+        detected_license: "LGPL-2.1-or-later"
+        concluded_license: "GPL-2.0-only WITH GCC-exception-2.0"
+        reason: "INCORRECT"
+        comment: >-
+          Match on the libgit2 file header 'This file is part of libgit2, distributed under the GNU
+          GPL v2 with a Linking Exception.', see
+          https://docs.rs/crate/libgit2-sys/0.18.8+1.9.7/source/libgit2/src/libgit2/annotated_commit.c#4.
+      - path: "libgit2-sys-0.18.8+1.9.7/libgit2/include/git2/*.h"
+        start_lines: "4"
+        line_count: 1
+        detected_license: "GPL-2.0-only"
+        concluded_license: "GPL-2.0-only WITH GCC-exception-2.0"
+        reason: "INCORRECT"
+        comment: >-
+          Match on the libgit2 file header 'This file is part of libgit2, distributed under the GNU
+          GPL v2 with a Linking Exception.', see
+          https://docs.rs/crate/libgit2-sys/0.18.8+1.9.7/source/libgit2/include/git2/apply.h#4.
+      - path: "libgit2-sys-0.18.8+1.9.7/libgit2/COPYING"
+        start_lines: "23"
+        line_count: 340
+        detected_license: "GPL-2.0-only"
+        concluded_license: "GPL-2.0-only WITH GCC-exception-2.0"
+        reason: "INCORRECT"
+        comment: >-
+          The GPL v2 text is part of the libgit2 license, which adds the linking exception stated
+          above it, see https://docs.rs/crate/libgit2-sys/0.18.8+1.9.7/source/libgit2/COPYING#23.
+      - path: "libgit2-sys-0.18.8+1.9.7/libgit2/COPYING"
+        start_lines: "366"
+        line_count: 1
+        detected_license: "Zlib"
+        concluded_license: "NONE"
+        reason: "INCORRECT"
+        comment: >-
+          The section describes the bundled zlib in deps/zlib, which is never compiled, build.rs
+          links zlib from the libz-sys crate instead, see
+          https://docs.rs/crate/libgit2-sys/0.18.8+1.9.7/source/libgit2/COPYING#366.
+      - path: "libgit2-sys-0.18.8+1.9.7/libgit2/COPYING"
+        start_lines: "370"
+        line_count: 18
+        detected_license: "Zlib"
+        concluded_license: "NONE"
+        reason: "INCORRECT"
+        comment: >-
+          The section describes the bundled zlib in deps/zlib, which is never compiled, build.rs
+          links zlib from the libz-sys crate instead, see
+          https://docs.rs/crate/libgit2-sys/0.18.8+1.9.7/source/libgit2/COPYING#370.
+      - path: "libgit2-sys-0.18.8+1.9.7/libgit2/COPYING"
+        start_lines: "391"
+        line_count: 1
+        detected_license: "ISC"
+        concluded_license: "NONE"
+        reason: "INCORRECT"
+        comment: >-
+          The section describes the Clar test framework, which is not part of the crate, see
+          https://docs.rs/crate/libgit2-sys/0.18.8+1.9.7/source/libgit2/COPYING#391.
+      - path: "libgit2-sys-0.18.8+1.9.7/libgit2/COPYING"
+        start_lines: "395"
+        line_count: 11
+        detected_license: "ISC"
+        concluded_license: "NONE"
+        reason: "INCORRECT"
+        comment: >-
+          The section describes the Clar test framework, which is not part of the crate, see
+          https://docs.rs/crate/libgit2-sys/0.18.8+1.9.7/source/libgit2/COPYING#395.
+      - path: "libgit2-sys-0.18.8+1.9.7/libgit2/COPYING"
+        start_lines: "409"
+        line_count: 1
+        detected_license: "NOASSERTION"
+        concluded_license: "BSD-3-Clause WITH PCRE2-exception"
+        reason: "INCORRECT"
+        comment: >-
+          Match on 'The bundled PCRE implementation (deps/pcre2/) is licensed under the PCRE2
+          Licence.', see https://docs.rs/crate/libgit2-sys/0.18.8+1.9.7/source/libgit2/COPYING#409.
+      - path: "libgit2-sys-0.18.8+1.9.7/libgit2/COPYING"
+        start_lines: "418"
+        line_count: 1
+        detected_license: "NOASSERTION"
+        concluded_license: "NONE"
+        reason: "INCORRECT"
+        comment: >-
+          Match on 'is distributed under the same terms as the software itself.' about the PCRE2
+          documentation, which is not part of the crate, see
+          https://docs.rs/crate/libgit2-sys/0.18.8+1.9.7/source/libgit2/COPYING#418.
+      - path: "libgit2-sys-0.18.8+1.9.7/libgit2/COPYING"
+        start_lines: "419"
+        line_count: 1
+        detected_license: "LicenseRef-scancode-public-domain"
+        concluded_license: "NONE"
+        reason: "INCORRECT"
+        comment: >-
+          Match on 'The data in the testdata directory is not copyrighted and is in the public
+          domain.'. The PCRE2 test data is not part of the crate, see
+          https://docs.rs/crate/libgit2-sys/0.18.8+1.9.7/source/libgit2/COPYING#419.
+      - path: "libgit2-sys-0.18.8+1.9.7/libgit2/COPYING"
+        start_lines: "424"
+        line_count: 2
+        detected_license: "BSD-2-Clause"
+        concluded_license: "NONE"
+        reason: "INCORRECT"
+        comment: >-
+          Match on 'The just-in-time compiler is separately licensed under the 2-clause BSD
+          licence.'. The PCRE2 just-in-time compiler is not part of the bundled PCRE2 sources, see
+          https://docs.rs/crate/libgit2-sys/0.18.8+1.9.7/source/libgit2/COPYING#424.
+      - path: "libgit2-sys-0.18.8+1.9.7/libgit2/COPYING"
+        start_lines: "502"
+        line_count: 8
+        detected_license: "NOASSERTION WITH PCRE2-exception"
+        concluded_license: "BSD-3-Clause WITH PCRE2-exception"
+        reason: "INCORRECT"
+        comment: >-
+          The 'EXEMPTION FOR BINARY LIBRARY-LIKE PACKAGES' is the PCRE2 exception to the BSD licence
+          above it, see https://docs.rs/crate/libgit2-sys/0.18.8+1.9.7/source/libgit2/COPYING#502.
+      - path: "libgit2-sys-0.18.8+1.9.7/libgit2/COPYING"
+        start_lines: "513"
+        line_count: 2
+        detected_license: "LGPL-2.0-or-later"
+        concluded_license: "NONE"
+        reason: "INCORRECT"
+        comment: >-
+          The section describes the bundled winhttp definition files in deps/winhttp, which build.rs
+          never compiles, see
+          https://docs.rs/crate/libgit2-sys/0.18.8+1.9.7/source/libgit2/COPYING#513.
+      - path: "libgit2-sys-0.18.8+1.9.7/libgit2/COPYING"
+        start_lines: "518"
+        line_count: 13
+        detected_license: "LGPL-2.1-or-later"
+        concluded_license: "NONE"
+        reason: "INCORRECT"
+        comment: >-
+          The section describes the bundled winhttp definition files in deps/winhttp, which build.rs
+          never compiles, see
+          https://docs.rs/crate/libgit2-sys/0.18.8+1.9.7/source/libgit2/COPYING#518.
+      - path: "libgit2-sys-0.18.8+1.9.7/libgit2/COPYING"
+        start_lines: "534"
+        line_count: 502
+        detected_license: "LGPL-2.1-only"
+        concluded_license: "NONE"
+        reason: "INCORRECT"
+        comment: >-
+          The LGPL 2.1 text belongs to the section about the bundled winhttp definition files in
+          deps/winhttp, which build.rs never compiles. The LGPL-2.1-or-later of the bundled xdiff
+          code is detected separately in its file headers, see
+          https://docs.rs/crate/libgit2-sys/0.18.8+1.9.7/source/libgit2/COPYING#534.
+      - path: "libgit2-sys-0.18.8+1.9.7/libgit2/COPYING"
+        start_lines: "1102"
+        line_count: 1
+        detected_license: "OpenSSL"
+        concluded_license: "NONE"
+        reason: "INCORRECT"
+        comment: >-
+          The section describes portions of the OpenSSL headers in
+          src/libgit2/streams/openssl_dynamic.h, which are only used if GIT_OPENSSL_DYNAMIC is
+          defined, which build.rs never does, see
+          https://docs.rs/crate/libgit2-sys/0.18.8+1.9.7/source/libgit2/COPYING#1102.
+      - path: "libgit2-sys-0.18.8+1.9.7/libgit2/COPYING"
+        start_lines: "1107"
+        line_count: 52
+        detected_license: "SSLeay-standalone"
+        concluded_license: "NONE"
+        reason: "INCORRECT"
+        comment: >-
+          The section describes portions of the OpenSSL headers in
+          src/libgit2/streams/openssl_dynamic.h, which are only used if GIT_OPENSSL_DYNAMIC is
+          defined, which build.rs never does, see
+          https://docs.rs/crate/libgit2-sys/0.18.8+1.9.7/source/libgit2/COPYING#1107.
+      - path: "libgit2-sys-0.18.8+1.9.7/libgit2/COPYING"
+        start_lines: "1163"
+        line_count: 43
+        detected_license: "OpenSSL-standalone"
+        concluded_license: "NONE"
+        reason: "INCORRECT"
+        comment: >-
+          The section describes portions of the OpenSSL headers in
+          src/libgit2/streams/openssl_dynamic.h, which are only used if GIT_OPENSSL_DYNAMIC is
+          defined, which build.rs never does, see
+          https://docs.rs/crate/libgit2-sys/0.18.8+1.9.7/source/libgit2/COPYING#1163.
+      - path: "libgit2-sys-0.18.8+1.9.7/libgit2/COPYING"
+        start_lines: "1355"
+        line_count: 26
+        detected_license: "NCSA"
+        concluded_license: "NONE"
+        reason: "INCORRECT"
+        comment: >-
+          The section describes code derived from the LLVM Compiler Infrastructure in the bundled
+          ntlmclient code, which build.rs never compiles, see
+          https://docs.rs/crate/libgit2-sys/0.18.8+1.9.7/source/libgit2/COPYING#1355.
+      - path: "libgit2-sys-0.18.8+1.9.7/libgit2/COPYING"
+        start_lines: "1388"
+        line_count: 17
+        detected_license: "LicenseRef-scancode-unicode-mappings"
+        concluded_license: "NONE"
+        reason: "INCORRECT"
+        comment: >-
+          The section describes code derived from Unicode, Inc. in the bundled ntlmclient code,
+          which build.rs never compiles, see
+          https://docs.rs/crate/libgit2-sys/0.18.8+1.9.7/source/libgit2/COPYING#1388.
+      - path: "libgit2-sys-0.18.8+1.9.7/libgit2/COPYING"
+        start_lines: "1410"
+        line_count: 24
+        detected_license: "Unlicense"
+        concluded_license: "NONE"
+        reason: "INCORRECT"
+        comment: >-
+          The section describes code derived from sheredom/utf8.h in the bundled ntlmclient code,
+          which build.rs never compiles, see
+          https://docs.rs/crate/libgit2-sys/0.18.8+1.9.7/source/libgit2/COPYING#1410.
+      - path: "libgit2-sys-0.18.8+1.9.7/libgit2/COPYING"
+        start_lines: "1441"
+        line_count: 17
+        detected_license: "LicenseRef-scancode-rsa-md4"
+        concluded_license: "NONE"
+        reason: "INCORRECT"
+        comment: >-
+          The section describes code derived from RFC 1320 in the bundled ntlmclient code, which
+          build.rs never compiles, see
+          https://docs.rs/crate/libgit2-sys/0.18.8+1.9.7/source/libgit2/COPYING#1441.
+      - path: "libgit2-sys-0.18.8+1.9.7/libgit2/deps/pcre2/LICENCE.md"
+        start_lines: "13"
+        line_count: 1
+        detected_license: "NOASSERTION"
+        concluded_license: "NONE"
+        reason: "INCORRECT"
+        comment: >-
+          Match on 'is distributed under the same terms as the software itself.' about the PCRE2
+          documentation, which is not part of the crate, see
+          https://docs.rs/crate/libgit2-sys/0.18.8+1.9.7/source/libgit2/deps/pcre2/LICENCE.md#13.
+      - path: "libgit2-sys-0.18.8+1.9.7/libgit2/deps/pcre2/LICENCE.md"
+        start_lines: "14"
+        line_count: 1
+        detected_license: "LicenseRef-scancode-public-domain"
+        concluded_license: "NONE"
+        reason: "INCORRECT"
+        comment: >-
+          Match on 'testdata directory is not copyrighted and is in the public domain.'. The PCRE2
+          test data is not part of the crate, see
+          https://docs.rs/crate/libgit2-sys/0.18.8+1.9.7/source/libgit2/deps/pcre2/LICENCE.md#14.
+      - path: "libgit2-sys-0.18.8+1.9.7/libgit2/deps/pcre2/LICENCE.md"
+        start_lines: "19"
+        line_count: 2
+        detected_license: "BSD-2-Clause"
+        concluded_license: "NONE"
+        reason: "INCORRECT"
+        comment: >-
+          Match on 'The just-in-time compiler is separately licensed under the 2-clause BSD
+          licence.'. The PCRE2 just-in-time compiler is not part of the bundled PCRE2 sources, see
+          https://docs.rs/crate/libgit2-sys/0.18.8+1.9.7/source/libgit2/deps/pcre2/LICENCE.md#19.
+      - path: "libgit2-sys-0.18.8+1.9.7/libgit2/deps/pcre2/LICENCE.md"
+        start_lines: "97"
+        line_count: 8
+        detected_license: "NOASSERTION WITH PCRE2-exception"
+        concluded_license: "BSD-3-Clause WITH PCRE2-exception"
+        reason: "INCORRECT"
+        comment: >-
+          The 'EXEMPTION FOR BINARY LIBRARY-LIKE PACKAGES' is the PCRE2 exception to the BSD licence
+          above it, see
+          https://docs.rs/crate/libgit2-sys/0.18.8+1.9.7/source/libgit2/deps/pcre2/LICENCE.md#97.
+  - id: "Crate::encoding_rs:0.8.44"
+    source_artifact_url: "https://crates.io/api/v1/crates/encoding_rs/0.8.44/download"
+    license_finding_curations:
+      - path: "encoding_rs-0.8.44/src/*.rs"
+        detected_license: "CC0-1.0"
+        concluded_license: "NONE"
+        reason: "DOCUMENTATION_OF"
+        comment: >-
+          Match on 'Any copyright to the test code below this comment is dedicated to the Public
+          Domain. http://creativecommons.org/publicdomain/zero/1.0/'. The dedication only applies to
+          the #[cfg(test)] test modules following the comment, which are not part of the built
+          library, see https://docs.rs/crate/encoding_rs/0.8.44/source/src/big5.rs#263.
+      - path: "encoding_rs-0.8.44/src/*.rs"
+        detected_license: "LicenseRef-scancode-public-domain"
+        concluded_license: "NONE"
+        reason: "DOCUMENTATION_OF"
+        comment: >-
+          Match on 'Any copyright to the test code below this comment is dedicated to the Public
+          Domain. http://creativecommons.org/publicdomain/zero/1.0/'. The dedication only applies to
+          the #[cfg(test)] test modules following the comment, which are not part of the built
+          library, see https://docs.rs/crate/encoding_rs/0.8.44/source/src/big5.rs#263.
+      - path: "encoding_rs-0.8.44/COPYRIGHT"
+        start_lines: "16"
+        line_count: 1
+        detected_license: "LicenseRef-scancode-public-domain"
+        concluded_license: "NONE"
+        reason: "DOCUMENTATION_OF"
+        comment: >-
+          Match on 'Test code within encoding_rs is dedicated to the Public Domain when so
+          designated'. This only applies to test code, which is not part of the built library, see
+          https://docs.rs/crate/encoding_rs/0.8.44/source/COPYRIGHT#16.
+  - id: "Crate::regex:1.13.2"
+    source_artifact_url: "https://crates.io/api/v1/crates/regex/1.13.2/download"
+    license_finding_curations:
+      - path: "regex-1.13.2/README.md"
+        start_lines: "337"
+        line_count: 3
+        detected_license: "LicenseRef-scancode-unicode"
+        concluded_license: "NONE"
+        reason: "DOCUMENTATION_OF"
+        comment: >-
+          Match on 'The data in regex-syntax/src/unicode_tables/ is licensed under the Unicode
+          License Agreement'. This data is part of the separate regex-syntax crate, not of this
+          crate, see https://docs.rs/crate/regex/1.13.2/source/README.md#337.
