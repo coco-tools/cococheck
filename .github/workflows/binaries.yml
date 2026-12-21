@@ -49,7 +49,7 @@ jobs:
           - target: aarch64-apple-darwin
             os: macos-26
           - target: x86_64-apple-darwin
-            os: macos-26
+            os: macos-26-intel
           - target: x86_64-pc-windows-msvc
             os: windows-2025
             # Link the C runtime statically, so that the binary does not depend on the Visual C++
@@ -97,8 +97,7 @@ jobs:
             echo "::error::The binary depends on shared libraries."
             exit 1
           fi
-      # Run the binary, including the code that uses libgit2. The x86_64 binary for macOS runs on
-      # the aarch64 runner with Rosetta.
+      # Run the binary, including the code that uses libgit2.
       - name: Test the binary
         shell: bash
         run: |
