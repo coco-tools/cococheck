@@ -9,10 +9,21 @@ permissions:
   contents: read
 
 jobs:
+  # Analyze the dependencies before anything is published, because crates.io cannot undo a release.
+  compliance:
+    name: Compliance
+    permissions:
+      contents: read
+    uses: ./.github/workflows/compliance.yml
+    with:
+      revision: ${{ github.sha }}
+    secrets: inherit
+
   # Publish the packages to crates.io, and create the Git tag and a draft of the GitHub release,
   # when the release pull request is merged.
   release:
     name: Release
+    needs: compliance
     runs-on: ubuntu-latest
     # Do not run in forks, which do not have the secrets.
     if: github.repository_owner == 'coco-tools'
