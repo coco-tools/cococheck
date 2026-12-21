@@ -34,7 +34,7 @@ jobs:
       github.repository_owner == 'coco-tools'
       && (github.event_name != 'pull_request'
         || github.event.pull_request.head.repo.full_name == github.repository)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     # Only analyze the latest commit of a pull request. This cancels waiting for an outdated run,
     # but not the run itself on the server.
     concurrency:
