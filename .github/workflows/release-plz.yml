@@ -59,10 +59,31 @@ jobs:
           echo "Released tag: '$tag'"
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
 
+  # Upload the SBOMs and the third-party notices to the draft of the GitHub release.
+  reports:
+    name: Upload the reports
+    needs: release
+    if: needs.release.outputs.tag != ''
+    runs-on: ubuntu-latest
+    permissions:
+      # Required to upload the reports to the release.
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: compliance-reports
+          path: reports
+      - run: |
+          gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" --clobber \
+            reports/cococheck.cdx.json reports/cococheck.spdx.json reports/THIRD_PARTY_NOTICES.txt
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.release.outputs.tag }}
+
   # Build the binaries and upload them to the draft of the GitHub release.
   binaries:
     name: Binaries
-    needs: release
+    needs: [release, reports]
     if: needs.release.outputs.tag != ''
     permissions:
       # Required to upload the binaries to the release.

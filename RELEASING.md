@@ -11,7 +11,8 @@ Releases are automated with [release-plz](https://release-plz.dev/), configured 
   which always have the same version,
 - a Git tag `v<version>`,
 - a [GitHub release](https://github.com/coco-tools/cococheck/releases) with the changes of the
-  release and the [prebuilt binaries](docs/installation.md#prebuilt-binaries),
+  release, the [prebuilt binaries](docs/installation.md#prebuilt-binaries) with the third-party
+  notices, and the SBOMs in the CycloneDX and SPDX formats,
 - a new section in the [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Release pull request
@@ -57,10 +58,12 @@ change that users notice should not be hidden in a `chore` or `refactor` commit.
       release only continues if it succeeds.
    2. The `release` job publishes both packages to crates.io, and creates the Git tag and a draft
       of the GitHub release.
-   3. The `binaries` job builds the binaries for all platforms with the
+   3. The `reports` job uploads the SBOMs and the third-party notices of the ORT Server run to the
+      draft.
+   4. The `binaries` job builds the binaries for all platforms with the
       [binaries workflow](.github/workflows/binaries.yml), and uploads them with their
-      checksums to the draft.
-   4. The `publish` job publishes the GitHub release and marks it as the latest release.
+      checksums to the draft. The archives of the binaries include the third-party notices.
+   5. The `publish` job publishes the GitHub release and marks it as the latest release.
 4. Update the [CoCoCheck action](https://github.com/coco-tools/cococheck-action) to the new
    version. Renovate proposes the update in the action repository as soon as the release is
    published. Merging it creates a new release of the action, which then also checks the commits of
@@ -92,11 +95,12 @@ in its summary.
   publishes when such a pull request is merged, because `release_always` is disabled.
 - **The packages were not published.** Fix the cause, for example in the workflow, and run the
   failed jobs of the release workflow again. release-plz skips packages that are already published.
-- **A binary could not be built or uploaded.** The release remains a draft. Run the failed jobs of
-  the release workflow again. If the binaries workflow itself has to be fixed, merge the fix, and
-  then start the binaries workflow manually from the Actions tab with the tag of the release, for
-  example `v0.2.0`. This builds the binaries from the tag with the fixed workflow and uploads them
-  to the draft. Then publish the draft on the release page.
+- **The reports or a binary could not be uploaded, or a binary could not be built.** The release
+  remains a draft. Run the failed jobs of the release workflow again. If the binaries workflow
+  itself has to be fixed, merge the fix, and then start the binaries workflow manually from the
+  Actions tab with the tag of the release, for example `v0.2.0`. This builds the binaries from the
+  tag with the fixed workflow and uploads them to the draft. Then publish the draft on the release
+  page.
 
 A version that is published on crates.io cannot be replaced, and a published GitHub release is
 immutable. To correct a broken release, release a new patch version.
