@@ -1,10 +1,13 @@
 name: Compliance
 
 on:
-  # Analyze the dependencies of every push to main.
-  push:
-    branches:
-      - main
+  # Called by the release workflow for every push to main, so that a problem blocks the release.
+  workflow_call:
+    inputs:
+      revision:
+        description: The Git revision to analyze.
+        type: string
+        required: true
   # Analyze the dependencies of every pull request, to find problems like a dependency update that
   # brings a new license or a vulnerability before it is merged.
   pull_request:
@@ -111,6 +114,42 @@ jobs:
         with:
           name: compliance-reports
           path: reports/
+
+      # Vulnerabilities do not fail the run, so the unresolved ones are listed in the job summary.
+      - name: List the vulnerabilities
+        if: steps.run.outputs.status != 'FAILED'
+        continue-on-error: true
+        run: |
+          result=$(find reports -name ort-result.yml | head -n 1)
+          if [[ -z "$result" ]]; then
+            echo "::warning::The ORT result is missing, so the vulnerabilities cannot be listed."
+            exit 0
+          fi
+
+          yq --output-format=json '.repository.config.resolutions.vulnerabilities' "$result" \
+            > "$RUNNER_TEMP/resolutions.json"
+          yq --output-format=json '.advisor.results' "$result" \
+            | jq --raw-output --slurpfile resolutions "$RUNNER_TEMP/resolutions.json" '
+                [($resolutions[0] // [])[].id] as $resolved
+                | (. // {}) | to_entries[]
+                | .key as $package
+                | [.value[].vulnerabilities[]?.id
+                    | select(. as $id | $resolved | any(. as $regex | $id | test("^(\($regex))$")) | not)]
+                | unique
+                | select(length > 0)
+                | "- \($package): \(join(", "))"' > "$RUNNER_TEMP/vulnerabilities.md"
+
+          if [[ -s "$RUNNER_TEMP/vulnerabilities.md" ]]; then
+            count=$(wc -l < "$RUNNER_TEMP/vulnerabilities.md")
+            echo "::warning::$count packages have unresolved vulnerabilities. See the job summary and the run on the ORT Server."
+            {
+              echo "## Unresolved vulnerabilities"
+              echo
+              cat "$RUNNER_TEMP/vulnerabilities.md"
+            } >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "No unresolved vulnerabilities."
+          fi
 
       # Set the status based on the job result.
       - name: Check the result of the run

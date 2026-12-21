@@ -52,12 +52,15 @@ change that users notice should not be hidden in a `chore` or `refactor` commit.
    CoCoCheck check with a pattern in [`cococheck.yml`](cococheck.yml), which must be kept in sync
    with `pr_name` in `release-plz.toml`.
 3. The release workflow runs for the push to `main`:
-   1. The `release` job publishes both packages to crates.io, and creates the Git tag and a draft
+   1. The `compliance` job analyzes the dependencies with the
+      [Compliance workflow](.github/workflows/compliance.yml), see [ORT Server](#ort-server). The
+      release only continues if it succeeds.
+   2. The `release` job publishes both packages to crates.io, and creates the Git tag and a draft
       of the GitHub release.
-   2. The `binaries` job builds the binaries for all platforms with the
+   3. The `binaries` job builds the binaries for all platforms with the
       [binaries workflow](.github/workflows/binaries.yml), and uploads them with their
       checksums to the draft.
-   3. The `publish` job publishes the GitHub release and marks it as the latest release.
+   4. The `publish` job publishes the GitHub release and marks it as the latest release.
 4. Update the [CoCoCheck action](https://github.com/coco-tools/cococheck-action) to the new
    version. Renovate proposes the update in the action repository as soon as the release is
    published. Merging it creates a new release of the action, which then also checks the commits of
@@ -69,15 +72,24 @@ which do not allow adding files to a published release.
 ## ORT Server
 
 The [Compliance workflow](.github/workflows/compliance.yml) analyzes the dependencies of every
-push to `main` and every pull request with the
+pull request, and, called by the release workflow, of every push to `main`, with the
 [ORT Server](https://eclipse-apoapsis.github.io/ort-server/). It checks them for license and
 vulnerability problems, and creates the SBOMs and the third-party notices, which are kept as an
-artifact of the workflow run. If the run has unresolved rule violations or issues, the job fails:
-review them in the ORT Server, and fix them, or resolve them in [`.ort.yml`](.ort.yml). The
-parameters of the run are in [`.github/compliance/parameters.json`](.github/compliance/parameters.json).
+artifact of the workflow run. The parameters of the run are in
+[`.github/compliance/parameters.json`](.github/compliance/parameters.json).
+
+If the run has unresolved rule violations or issues, the job fails, which also blocks a release:
+review them in the ORT Server, and fix them, or resolve them in [`.ort.yml`](.ort.yml).
+Vulnerabilities do not fail the run, so the job lists the packages with unresolved vulnerabilities
+in its summary.
 
 ## Fixing a failed release
 
+- **The compliance job failed.** Nothing was published. If the run itself failed, for example
+  because the ORT Server was not available, run the failed jobs of the release workflow again. If
+  the run found a problem, fix it or resolve it in `.ort.yml` in a pull request from a branch whose
+  name starts with `release-plz-`, for example `release-plz-fix-compliance`. release-plz only
+  publishes when such a pull request is merged, because `release_always` is disabled.
 - **The packages were not published.** Fix the cause, for example in the workflow, and run the
   failed jobs of the release workflow again. release-plz skips packages that are already published.
 - **A binary could not be built or uploaded.** The release remains a draft. Run the failed jobs of
