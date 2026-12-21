@@ -19,10 +19,24 @@
     "description": "The commit message is added to the changelog, so describe the change for the users instead of naming the Renovate feature.",
     "commitMessageAction": "Update locked dependencies"
   },
+  "customManagers": [
+    {
+      "description": "The github-actions manager only detects the runner images in `runs-on`, but not in the `os` values of a matrix.",
+      "customType": "regex",
+      "managerFilePatterns": ["/^\\.github/workflows/[^/]+\\.yml$/"],
+      "matchStrings": ["\\sos: (?<depName>ubuntu|macos|windows)-(?<currentValue>\\S+)"],
+      "datasourceTemplate": "github-runners"
+    }
+  ],
   "packageRules": [
     {
       "description": "Updates of GitHub Actions only change the CI. Use the `ci` type for them instead of `deps`, so that they are not added to the changelog.",
       "matchManagers": ["github-actions"],
+      "semanticCommitType": "ci"
+    },
+    {
+      "description": "Updates of the runner images only change the CI. Use the `ci` type for them instead of `deps`, also for those found by the custom manager, so that they are not added to the changelog.",
+      "matchDatasources": ["github-runners"],
       "semanticCommitType": "ci"
     },
     {

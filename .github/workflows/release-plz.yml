@@ -24,7 +24,7 @@ jobs:
   release:
     name: Release
     needs: compliance
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     # Do not run in forks, which do not have the secrets.
     if: github.repository_owner == 'coco-tools'
     permissions:
@@ -64,7 +64,7 @@ jobs:
     name: Upload the reports
     needs: release
     if: needs.release.outputs.tag != ''
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     permissions:
       # Required to upload the reports to the release.
       contents: write
@@ -97,7 +97,7 @@ jobs:
   publish:
     name: Publish the release
     needs: [release, binaries]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     permissions:
       # Required to publish the release.
       contents: write
@@ -110,7 +110,7 @@ jobs:
   # Create or update the release pull request with the new version and the changelog.
   release-pr:
     name: Release pull request
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     if: github.repository_owner == 'coco-tools'
     concurrency:
       group: release-plz-${{ github.ref }}
