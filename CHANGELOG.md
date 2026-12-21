@@ -7,6 +7,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.0](https://github.com/coco-tools/cococheck/compare/v0.3.0...v0.4.0) - 2026-12-21
+
+### Breaking changes
+
+- Numbers and booleans in the configuration must not be quoted anymore. For example, `max_length: "50"` and `enabled: "false"` are now rejected; write `max_length: 50` and `enabled: false` instead.
+
+### Added
+
+- Add the third-party notices and SBOMs to the releases
+
+### Changed
+
+- [**breaking**] Update Rust crate serde-saphyr to v3
+
+### Updated dependencies
+
+- Update Rust crate serde to 1.0.230
+- Update Rust crate serde_json to 1.0.157
+- Update Rust crate env_logger to 0.11.13
+- Update Rust crate serde_json to 1.0.156
+
 ## [0.3.0](https://github.com/coco-tools/cococheck/compare/v0.2.1...v0.3.0) - 2026-12-12
 
 ### Added
