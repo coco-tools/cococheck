@@ -67,6 +67,13 @@ jobs:
       - name: Install musl-tools
         if: endsWith(matrix.target, '-linux-musl')
         run: sudo apt-get update && sudo apt-get install --yes musl-tools
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          key: ${{ matrix.target }}
+      - name: Run the tests
+        run: cargo test --locked --target ${{ matrix.target }}
+        env:
+          RUSTFLAGS: ${{ matrix.rustflags }}
       # Include the third-party notices, which the release workflow uploaded to the draft release.
       - name: Download the third-party notices
         if: inputs.tag
