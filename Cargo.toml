@@ -48,4 +48,4 @@ categories = ["command-line-utilities", "development-tools"]
 
 [workspace.dependencies]
 cococheck-core = { path = "cococheck-core", version = "0.3.0" }
-git2 = "0.21.0"
+git2 = "0.22.0"
