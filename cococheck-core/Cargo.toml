@@ -17,7 +17,7 @@ git2 = { workspace = true }
 regex = "1.13.2"
 serde = { version = "1.0.230", features = ["derive"] }
 serde-saphyr = { version = "3.0.0", default-features = false, features = ["deserialize", "serialize"] }
-thiserror = "2.0.21"
+thiserror = "2.0.24"
 
 [dev-dependencies]
 pretty_assertions = "1.4.1"
